@@ -1,0 +1,23 @@
+/* Mint theme: keep the native language menu beside the desktop navbar actions.
+   Mobile retains Mintlify's language selector in its navigation menu. */
+@media (min-width: 1024px) {
+  #navbar div:has(> div > #localization-select-trigger) {
+    display: contents;
+  }
+
+  #navbar div:has(> #search-bar-entry) {
+    order: 1;
+    max-width: 28rem;
+    margin-inline: auto;
+  }
+
+  #navbar div:has(> #localization-select-trigger) {
+    order: 2;
+  }
+
+  #navbar div:has(> nav #topbar-cta-button) {
+    order: 3;
+    flex: none;
+    margin-left: 0;
+  }
+}

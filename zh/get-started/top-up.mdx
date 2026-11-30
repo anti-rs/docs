@@ -1,0 +1,68 @@
+---
+title: "充值与账户余额"
+sidebarTitle: "充值"
+description: "通过控制台选择支持的 USDT 网络并充值，了解到账确认、充值记录、可用余额和视频任务预扣费用的处理方式。"
+keywords: ["AntiRouter", "Wan3.0", "充值"]
+---
+
+AntiRouter 使用预付余额支付 API 调用费用。你可以从控制台选择支持的网络转入 USDT，到账后按 **1 USDT = 1 USD API 余额**入账。
+
+## 充值步骤
+
+<Steps>
+  <Step title="打开余额页面">
+    登录[控制台 Overview](https://anti.rs/app/balance)，在 **Quick top-up** 中选择金额或输入自定义金额，点击 **Top up**。
+  </Step>
+  <Step title="选择网络并复制收款地址">
+    在充值窗口的 **Network** 中选择网络，复制 **Your receiving address**。可展开 **Verify USDT token contract** 核对受支持的 USDT 合约。
+  </Step>
+  <Step title="从钱包发起转账">
+    在你的钱包或交易所选择相同网络，将对应的 USDT 转到收款地址。窗口中的合约地址仅用于识别币种，不是充值收款地址。
+  </Step>
+  <Step title="等待确认并核对余额">
+    按窗口显示的区块确认要求等待，再刷新余额，并在[Billing](https://anti.rs/app/billing) 的 **Deposits** 中查看记录。
+  </Step>
+</Steps>
+
+<Warning>
+仅使用充值窗口列出的网络及 USDT 合约。不要向代币合约地址转账，也不要因为其他网络显示相同格式的地址就选择该网络。发送前核对币种、网络和收款地址。
+</Warning>
+
+## 到账金额和时间
+
+余额按实际确认收到的 USDT 入账，不按你在充值窗口填写的金额入账。钱包或交易所若从转账金额中扣除手续费，到账余额可能少于填写金额。
+
+确认速度取决于所选网络。充值窗口会显示需要等待的额外区块数，或说明需等待区块最终确认；不承诺固定到账时间。
+
+## 查看充值记录
+
+| 状态 | 含义 |
+| --- | --- |
+| `observed` / Awaiting confirmation | 已观察到转账，等待确认。 |
+| `credited` | 已计入 API 余额。 |
+| `orphaned` | 原转账记录所在区块已不在有效链上，该记录未入账。 |
+
+在 **Wallet entries** 中可以核对充值、调用预扣、结算与退款对应的余额变动。暂未到账时，先检查网络、代币合约、收款地址和交易确认状态，并保留交易哈希用于排查。
+
+## 余额与视频任务
+
+提交视频任务前会预扣费用，因此任务执行期间可用余额会减少。固定时长按请求用量结算；智能时长按实际输出用量结算并退还多余预扣。任务失败或取消时退还预扣金额。
+
+`402 insufficient_balance` 表示当前可用余额不足以完成预扣。充值确认后可重新提交；已有任务不需要重复创建。
+
+## 通过 API 查询余额
+
+使用 **Account key（账户密钥）**，而不是推理密钥：
+
+```bash
+curl https://anti.rs/user/billing/balance \
+  --header "Authorization: Bearer $ANTI_ACCOUNT_KEY"
+```
+
+示例响应，金额为 USD 字符串：
+
+```json
+{
+  "balance": "25.00000000"
+}
+```

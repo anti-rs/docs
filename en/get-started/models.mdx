@@ -1,0 +1,64 @@
+---
+title: "Choose models and understand pricing"
+sidebarTitle: "Models"
+description: "Discover enabled model IDs, compare Wan3.0 resolution options, inspect the public catalog, and understand fixed and automatic video duration billing."
+keywords: ["AntiRouter", "Wan3.0", "Models"]
+---
+
+The `model` field selects a model by its AntiRouter ID. Query the currently enabled models before choosing a resolution and request parameters. Model availability, names, and prices can change.
+
+## Discover model IDs
+
+```bash
+curl https://anti.rs/v1/models \
+  --header "Authorization: Bearer $ANTI_API_KEY"
+```
+
+The response has this shape. Model entries and timestamps below are illustrative:
+
+```json
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "w3.0-video",
+      "object": "model",
+      "created": 1795996800,
+      "owned_by": "anti-wan"
+    }
+  ]
+}
+```
+
+`/compatible-mode/v1/models` returns the same list. Copy `data[].id` into the `model` field when creating a video request.
+
+## Wan3.0 variants
+
+| Model ID | Resolution options |
+| --- | --- |
+| `w3.0-video` | `480p`, `720p`, `1080p` |
+| `w3.0-video-pro` | `1080p`, `2k`, `4k` |
+| `w3.0-video-prime` | `480p`, `720p`, `1080p` |
+| `w3.0-video-prime-pro` | `1080p`, `2k`, `4k` |
+
+These are the Wan3.0 family IDs and resolution options. Check the live list for current availability. All variants use the same [Generation endpoint](/en/api-reference/wan3/generation), with fixed durations of 3–14 seconds or `-1` for automatic duration.
+
+## Inspect parameters and prices
+
+Browse the [model page](https://anti.rs/models), or fetch the public catalog:
+
+```bash
+curl https://anti.rs/api/v1/catalog
+```
+
+The catalog returns an array of models including `name`, `display_name`, `kind`, `fields`, and `price`. Wan3.0 prices are keyed by resolution and expressed in USD per billable second. Amounts are strings. A `null` price does not provide enough information to estimate a charge.
+
+The catalog also includes other image and video models whose parameters can differ from Wan3.0. For Wan3.0, put media in `input.media` and generation options in `parameters`. Follow the [endpoint reference](/en/api-reference/wan3/generation) for the request format and limits.
+
+## Video billing
+
+- Fixed duration: billable seconds equal the requested output duration plus the combined reference-video duration rounded down to whole seconds.
+- Automatic duration: the initial hold covers 30 output seconds plus billable reference-video seconds. Final output usage is measured and rounded up to whole seconds.
+- The model and resolution price at submission determines the charge. Failed or canceled tasks release the held amount; review final charges in the console.
+
+For example, a five-second output without a reference video bills five seconds. With 4.8 seconds of reference video, usage is `5 + 4 = 9` seconds. The original combined reference-video duration must be strictly less than 15 seconds. See [Top up](/en/get-started/top-up) for available credits and holds.

@@ -1,0 +1,68 @@
+---
+title: "Top up your API balance"
+sidebarTitle: "Top up"
+description: "Add API credits with USDT, verify the receiving network and address, track deposit confirmations, and understand available balance during video tasks."
+keywords: ["AntiRouter", "Wan3.0", "Top up"]
+---
+
+AntiRouter uses prepaid credits for API requests. Send USDT on a supported network from the console to add credits at **1 USDT = 1 USD of API balance**.
+
+## Add credits
+
+<Steps>
+  <Step title="Open your balance">
+    Sign in to [Overview](https://anti.rs/app/balance). Choose a preset or custom amount under **Quick top-up**, then select **Top up**.
+  </Step>
+  <Step title="Choose a network and copy your address">
+    Select **Network** in the deposit dialog and copy **Your receiving address**. Expand **Verify USDT token contract** to identify the supported USDT token.
+  </Step>
+  <Step title="Send USDT from your wallet">
+    Select the same network in your wallet or exchange and send the matching USDT token to your receiving address. The token contract identifies the asset; it is not the deposit address.
+  </Step>
+  <Step title="Wait for confirmation">
+    Wait for the confirmation requirement shown in the dialog, refresh your balance, and check **Deposits** in [Billing](https://anti.rs/app/billing).
+  </Step>
+</Steps>
+
+<Warning>
+Use only a network and USDT contract listed in the deposit dialog. Do not transfer to the token contract or choose a different network because its addresses look similar. Check the asset, network, and receiving address before sending.
+</Warning>
+
+## Amount and timing
+
+Credits reflect the amount of USDT actually received and confirmed, not the amount entered in the deposit dialog. Wallet or exchange fees deducted from the transfer can reduce the amount credited.
+
+Confirmation time depends on the selected network. The dialog shows the number of additional blocks required or indicates that block finalization is needed. There is no fixed crediting-time guarantee.
+
+## Review deposits
+
+| Status | Meaning |
+| --- | --- |
+| `observed` / Awaiting confirmation | A transfer was detected and is awaiting confirmation. |
+| `credited` | The deposit has been added to your API balance. |
+| `orphaned` | The recorded transfer's block is no longer on the canonical chain; this record has not been credited. |
+
+Use **Wallet entries** to review balance changes for deposits, request holds, settlements, and refunds. For a missing deposit, check the network, token contract, receiving address, and transaction confirmations. Keep the transaction hash for troubleshooting.
+
+## Balance during video generation
+
+Submitting a video task reserves credits, reducing your available balance while the task runs. Fixed-duration requests settle using the requested usage. Automatic-duration requests settle on measured output usage and release any excess hold. Failed or canceled tasks release the held amount.
+
+`402 insufficient_balance` means your available credits cannot cover the initial hold. Submit again after your deposit is credited; do not recreate a task that already exists.
+
+## Check your balance with the API
+
+Use an **Account key**, not an inference key:
+
+```bash
+curl https://anti.rs/user/billing/balance \
+  --header "Authorization: Bearer $ANTI_ACCOUNT_KEY"
+```
+
+Example response, with the USD amount represented as a string:
+
+```json
+{
+  "balance": "25.00000000"
+}
+```

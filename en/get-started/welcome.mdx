@@ -1,0 +1,35 @@
+---
+title: "Build with AntiRouter"
+sidebarTitle: "Welcome"
+description: "Connect your application to AntiRouter. Create an API key, add credits, and use asynchronous video generation with task status and usage results."
+keywords: ["AntiRouter", "Wan3.0", "Welcome"]
+---
+
+AntiRouter gives your application access to image and video models over HTTPS. Use one account to manage API keys, available credits, and request history. These docs focus on integrating Wan3.0 video generation, from your first request to retrieving the finished video.
+
+## Start building
+
+<Columns cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/en/get-started/quick-start">Set up your account and submit your first video task.</Card>
+  <Card title="API Keys" icon="key" href="/en/get-started/api-keys">Choose an inference key and manage its access.</Card>
+  <Card title="Models" icon="cube" href="/en/get-started/models">Find model IDs, resolution options, and current prices.</Card>
+  <Card title="Top up" icon="wallet" href="/en/get-started/top-up">Add API credits using a supported USDT network.</Card>
+</Columns>
+
+## How video generation works
+
+1. Submit your prompt and parameters with an inference key.
+2. Save the returned `output.task_id`.
+3. Query the task until it reaches `SUCCEEDED`, `FAILED`, or `CANCELED`.
+4. Retrieve `output.video_url` on success and review usage and charges in the console.
+
+A successful submission means the request was accepted. Retrieve the video through the query endpoint. See [Endpoint](/en/get-started/endpoint) for the difference between HTTP responses and task states.
+
+## API reference
+
+<Columns cols={2}>
+  <Card title="Generation" icon="film" href="/en/api-reference/wan3/generation">Request fields, media inputs, limits, and acceptance responses.</Card>
+  <Card title="Query Task" icon="list-check" href="/en/api-reference/wan3/query-task">Task states, video URLs, and final usage.</Card>
+</Columns>
+
+Open the [console](https://anti.rs/app/balance) to manage your account, or browse the [model page](https://anti.rs/models) to see the current catalog.

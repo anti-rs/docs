@@ -1,0 +1,102 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "AntiRouter",
+  "description": "Build with the AntiRouter API. Create API keys, add credits, generate videos, and retrieve task results.",
+  "colors": {
+    "primary": "#2563EB",
+    "light": "#60A5FA",
+    "dark": "#1D4ED8"
+  },
+  "navigation": {
+    "languages": [
+      {
+        "language": "en",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "en/get-started/welcome",
+              "en/get-started/quick-start",
+              "en/get-started/api-keys",
+              "en/get-started/endpoint",
+              "en/get-started/models",
+              "en/get-started/top-up"
+            ]
+          },
+          {
+            "group": "API Reference",
+            "pages": [
+              {
+                "group": "Wan3.0",
+                "pages": [
+                  "en/api-reference/wan3/generation",
+                  "en/api-reference/wan3/query-task"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "language": "zh",
+        "groups": [
+          {
+            "group": "开始使用",
+            "pages": [
+              "zh/get-started/welcome",
+              "zh/get-started/quick-start",
+              "zh/get-started/api-keys",
+              "zh/get-started/endpoint",
+              "zh/get-started/models",
+              "zh/get-started/top-up"
+            ]
+          },
+          {
+            "group": "API 参考",
+            "pages": [
+              {
+                "group": "Wan3.0",
+                "pages": [
+                  "zh/api-reference/wan3/generation",
+                  "zh/api-reference/wan3/query-task"
+                ]
+              }
+            ]
+          }
+        ],
+        "navbar": {
+          "primary": {
+            "type": "button",
+            "label": "控制台",
+            "href": "https://anti.rs/app/balance"
+          }
+        }
+      }
+    ]
+  },
+  "api": {
+    "mdx": {
+      "server": "https://anti.rs",
+      "auth": {
+        "method": "bearer"
+      }
+    },
+    "playground": {
+      "display": "interactive",
+      "proxy": true
+    }
+  },
+  "navbar": {
+    "primary": {
+      "type": "button",
+      "label": "Console",
+      "href": "https://anti.rs/app/balance"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/anti-rs/docs"
+    }
+  }
+}

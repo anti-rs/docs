@@ -1,0 +1,64 @@
+---
+title: "选择模型与查看价格"
+sidebarTitle: "模型"
+description: "获取可用模型 ID，比较 Wan3.0 型号的分辨率选项，查看公开模型目录，并了解固定时长与智能时长的视频计费方式。"
+keywords: ["AntiRouter", "Wan3.0", "Models"]
+---
+
+在 AntiRouter 中，`model` 是请求使用的模型 ID。先查询当前已启用的模型，再选择适合的分辨率和参数；模型名称、可用状态和价格可能更新。
+
+## 获取模型 ID
+
+```bash
+curl https://anti.rs/v1/models \
+  --header "Authorization: Bearer $ANTI_API_KEY"
+```
+
+响应结构如下，模型及时间戳仅为示例：
+
+```json
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "w3.0-video",
+      "object": "model",
+      "created": 1795996800,
+      "owned_by": "anti-wan"
+    }
+  ]
+}
+```
+
+`/compatible-mode/v1/models` 提供相同的模型列表。创建视频请求时，将 `data[].id` 原样传入 `model`。
+
+## Wan3.0 型号
+
+| 模型 ID | 分辨率选项 |
+| --- | --- |
+| `w3.0-video` | `480p`、`720p`、`1080p` |
+| `w3.0-video-pro` | `1080p`、`2k`、`4k` |
+| `w3.0-video-prime` | `480p`、`720p`、`1080p` |
+| `w3.0-video-prime-pro` | `1080p`、`2k`、`4k` |
+
+以上为 Wan3.0 系列的型号与分辨率选项，实际开放情况以实时列表为准。所有型号通过同一个[Generation 接口](/zh/api-reference/wan3/generation)调用，固定时长为 3–14 秒，`-1` 表示智能时长。
+
+## 查看参数与价格
+
+访问[模型页面](https://anti.rs/models)查看模型，或获取公开目录：
+
+```bash
+curl https://anti.rs/api/v1/catalog
+```
+
+目录响应为模型数组，包含 `name`、`display_name`、`kind`、`fields` 和 `price`。Wan3.0 的 `price` 以分辨率为计费项，金额单位为 USD/计费秒；金额以字符串返回。`price` 为 `null` 时，不能据此计算请求费用。
+
+模型目录也包含其他图像与视频模型，参数不一定与 Wan3.0 相同。构造 Wan3.0 请求时，将媒体放在 `input.media`，生成选项放在 `parameters`，以[接口参数表](/zh/api-reference/wan3/generation)的格式和限制为准。
+
+## 视频如何计费
+
+- 固定时长：按请求的输出秒数，加上参考视频总时长向下取整后的秒数计费。
+- 智能时长：提交时按 30 秒输出加参考视频计费秒数预扣，完成后按实际输出时长向上取整到秒结算。
+- 单价按请求时选定的模型和分辨率确定。失败或取消的任务退还预扣金额，最终费用可在控制台查看。
+
+例如，5 秒输出且不含参考视频时，计费量为 5 秒；若参考视频总长为 4.8 秒，计费量为 `5 + 4 = 9` 秒。参考视频原始总时长必须严格小于 15 秒。余额与预扣说明见[充值](/zh/get-started/top-up)。
