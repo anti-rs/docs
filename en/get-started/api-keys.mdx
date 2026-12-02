@@ -5,13 +5,13 @@ description: "Choose inference or account keys, send Bearer authentication, mana
 keywords: ["AntiRouter", "Wan3.0", "API Keys"]
 ---
 
-AntiRouter authenticates server-side requests with API keys. Use an **Inference key** for video generation, task queries, and model discovery. Pass it in the `Authorization` header on every request.
+AntiRouter authenticates server-side requests with API keys. Use an **Inference key** for language model requests, video generation, task queries, and model discovery. Pass it in the `Authorization` header on every request.
 
 ## Choose a key type
 
 | Type | Purpose | Endpoints |
 | --- | --- | --- |
-| `inference` | Model inference and related queries | Video generation, task queries, `/v1/models` |
+| `inference` | Model inference and related queries | Responses, Messages, video generation, task queries, `/v1/models` |
 | `account` | Read-only account access | `/user/billing/balance`, `/user/billing/usage` |
 
 These types are not interchangeable. An account key cannot generate videos or query video tasks.

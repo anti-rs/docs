@@ -1,0 +1,79 @@
+---
+title: "OpenAI Responses API"
+sidebarTitle: "Responses"
+description: "Send text or a conversation in the OpenAI Responses format. The model returns its answer in the response body."
+api: "POST /v1/responses"
+---
+
+Use your AntiRouter inference key in `Authorization: Bearer $ANTI_API_KEY` and send JSON with `Content-Type: application/json`. For account setup and model selection, see [Language models](/en/get-started/language-models).
+
+## Request body
+
+<ParamField body="model" type="string" required>
+Copy the public model ID from the [language model catalog](https://anti.rs/models?group=llm). Use it in place of `YOUR_MODEL_ID` in the example.
+</ParamField>
+
+<ParamField body="input" type="string | array" required>
+Pass a string for a single prompt. For a conversation, pass an ordered array of messages with `role` and `content`, ending with the new user message.
+</ParamField>
+
+<ParamField body="stream" type="boolean" default="false">
+Set to `true` for server-sent events (SSE). Leave it out to receive a single JSON response.
+</ParamField>
+
+## Read the response
+
+Find each `message` in `output` and read the `text` of its `output_text` blocks. Check `status` and, for an `incomplete` response, `incomplete_details.reason`. The `cached_tokens` count in `usage.input_tokens_details` is included in `usage.input_tokens`.
+
+Example response fields are shown below. Token counts are illustrative.
+
+```json
+{
+  "status": "completed",
+  "output": [
+    {
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "A friendly reminder to return your library books"
+        }
+      ]
+    }
+  ],
+  "usage": {
+    "input_tokens": 22,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 12,
+    "total_tokens": 34
+  }
+}
+```
+
+## Stream text as it arrives
+
+Set `"stream": true` in the request and add `-N` to the cURL command to display events as they arrive.
+
+Append `delta` from each `response.output_text.delta` event. Read the final `response.usage` from `response.completed` or `response.incomplete`. Handle `response.failed` and `error` as failures.
+
+```text
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"content_index":0,"delta":"Reminder"}
+```
+
+<RequestExample>
+
+```bash
+curl https://anti.rs/v1/responses \
+  --header "Authorization: Bearer $ANTI_API_KEY" \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "model": "YOUR_MODEL_ID",
+    "input": "Write a subject line for an email reminding readers to return their library books."
+  }'
+```
+
+</RequestExample>

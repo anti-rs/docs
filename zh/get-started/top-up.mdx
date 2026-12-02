@@ -50,6 +50,8 @@ AntiRouter 使用预付余额支付 API 调用费用。你可以从控制台选�
 
 `402 insufficient_balance` 表示当前可用余额不足以完成预扣。充值确认后可重新提交；已有任务不需要重复创建。
 
+调用语言模型时，账户可用余额须大于 0.10 美元。请求完成后按实际 token 用量结算。详见[语言模型入门](/zh/get-started/language-models)。
+
 ## 通过 API 查询余额
 
 使用 **Account key（账户密钥）**，而不是推理密钥：

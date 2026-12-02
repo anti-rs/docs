@@ -30,7 +30,13 @@ curl https://anti.rs/v1/models \
 }
 ```
 
-`/compatible-mode/v1/models` 提供相同的模型列表。创建视频请求时，将 `data[].id` 原样传入 `model`。
+`/compatible-mode/v1/models` 提供相同的模型列表。调用模型时，将 `data[].id` 原样传入 `model`。
+
+## 语言模型
+
+从[公开模型目录](https://anti.rs/api/v1/catalog)筛选 `kind` 为 `llm` 的条目，将其 `name` 原样填入请求的 `model` 字段。模型详情页会展示已提供的厂商、上下文窗口和模型能力。目录中 `price` 的单位是**美元/token**，乘以一百万即可与页面上的每百万 token 价格对照。
+
+使用 Responses 或 Messages 发送第一个请求，见[语言模型入门](/zh/get-started/language-models)。
 
 ## Wan3.0 型号
 

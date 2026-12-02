@@ -1,0 +1,79 @@
+---
+title: "OpenAI Responses 接口"
+sidebarTitle: "Responses 接口"
+description: "按 OpenAI Responses 格式发送提示词或对话记录，从响应正文中读取模型的回答。"
+api: "POST /v1/responses"
+---
+
+使用 AntiRouter 推理密钥，通过 `Authorization: Bearer $ANTI_API_KEY` 鉴权。请求正文使用 `Content-Type: application/json`。密钥设置和模型选择见[语言模型入门](/zh/get-started/language-models)。
+
+## 请求正文
+
+<ParamField body="model" type="string" required>
+从[语言模型列表](https://anti.rs/models?group=llm)复制模型 ID，替换示例中的 `YOUR_MODEL_ID`。
+</ParamField>
+
+<ParamField body="input" type="string | array" required>
+单次提问可直接传提示词字符串。多轮对话使用消息数组，每项包含 `role` 与 `content`，最后一项为本轮用户提问。
+</ParamField>
+
+<ParamField body="stream" type="boolean" default="false">
+设置为 `true` 可接收服务器发送事件（SSE）。省略时返回完整 JSON 响应。
+</ParamField>
+
+## 读取回复
+
+遍历 `output` 中的 `message`，读取其 `content` 内各个 `output_text` 块的 `text`。查看 `status` 判断回复状态。若为 `incomplete`，可从 `incomplete_details.reason` 查看原因。`usage.input_tokens` 已包含 `usage.input_tokens_details.cached_tokens` 对应的缓存命中量。
+
+以下示例节选了常用响应字段，token 数为示例值。
+
+```json
+{
+  "status": "completed",
+  "output": [
+    {
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "温馨提醒：您借阅的图书即将到期"
+        }
+      ]
+    }
+  ],
+  "usage": {
+    "input_tokens": 22,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 12,
+    "total_tokens": 34
+  }
+}
+```
+
+## 逐段读取文本
+
+在请求正文中加入 `"stream": true`，并给 cURL 加上 `-N`，即可在终端实时查看事件。
+
+收到 `response.output_text.delta` 事件时，将 `delta` 追加到回复。最终用量在 `response.completed` 或 `response.incomplete` 事件的 `response.usage` 中。遇到 `response.failed` 或 `error` 时按失败处理。
+
+```text
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"content_index":0,"delta":"提醒"}
+```
+
+<RequestExample>
+
+```bash
+curl https://anti.rs/v1/responses \
+  --header "Authorization: Bearer $ANTI_API_KEY" \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "model": "YOUR_MODEL_ID",
+    "input": "为一封提醒读者归还图书的邮件写一个标题。"
+  }'
+```
+
+</RequestExample>

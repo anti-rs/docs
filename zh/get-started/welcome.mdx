@@ -1,15 +1,16 @@
 ---
 title: "欢迎使用 AntiRouter"
 sidebarTitle: "欢迎"
-description: "了解 AntiRouter 开放平台，获取 API Key、充值余额，并通过统一的视频生成接口创建和查询 Wan3.0 任务。"
+description: "接入 AntiRouter 的语言、图像和视频模型。发送提示词、流式读取回复，或创建视频任务。"
 keywords: ["AntiRouter", "Wan3.0", "Welcome"]
 ---
 
-AntiRouter 为你的应用提供图像与视频模型调用能力。通过一个账户管理 API Key、可用余额和调用记录，使用 HTTPS API 将生成结果接入自己的产品。本文档从 Wan3.0 视频生成开始，带你完成首次请求和结果查询。
+通过 AntiRouter 的 HTTPS API，你可以在应用中调用语言、图像和视频模型。语言模型支持 OpenAI Responses 和 Anthropic Messages 两种接口，可以在生成过程中逐段读取文本。生成视频时，先提交任务，再用任务 ID 查询成片。
 
 ## 从这里开始
 
 <Columns cols={2}>
+  <Card title="语言模型" icon="message" href="/zh/get-started/language-models">选择模型，发送提示词并读取第一条回复。</Card>
   <Card title="快速开始" icon="rocket" href="/zh/get-started/quick-start">创建账户、准备密钥，提交第一个视频任务。</Card>
   <Card title="API Keys" icon="key" href="/zh/get-started/api-keys">选择推理密钥，了解鉴权、停用和撤销。</Card>
   <Card title="模型" icon="cube" href="/zh/get-started/models">查询模型 ID、分辨率选项和当前价格。</Card>
@@ -28,6 +29,8 @@ AntiRouter 为你的应用提供图像与视频模型调用能力。通过一个
 ## API 参考
 
 <Columns cols={2}>
+  <Card title="OpenAI Responses" icon="message" href="/zh/api-reference/openai/responses">通过 input 发送提示词或多轮对话。</Card>
+  <Card title="Anthropic Messages" icon="comments" href="/zh/api-reference/anthropic/messages">传入消息历史，设置输出 token 上限。</Card>
   <Card title="Generation" icon="film" href="/zh/api-reference/wan3/generation">请求结构、媒体输入、参数限制及受理响应。</Card>
   <Card title="Query Task" icon="list-check" href="/zh/api-reference/wan3/query-task">任务状态、视频地址和最终用量。</Card>
 </Columns>

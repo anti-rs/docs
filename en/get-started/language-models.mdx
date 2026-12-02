@@ -1,0 +1,46 @@
+---
+title: "Send your first language model request"
+sidebarTitle: "Language models"
+description: "Choose a language model, send a prompt with an inference key, and read the reply and token usage."
+---
+
+Use a language model to write a draft, summarize text, or answer a follow-up question. AntiRouter supports two request formats for language models. Choose the one your application uses.
+
+| API | Send the prompt in | Read the reply from |
+| --- | --- | --- |
+| [OpenAI Responses](/en/api-reference/openai/responses) | `input` | Text blocks in `output[].content[]` |
+| [Anthropic Messages](/en/api-reference/anthropic/messages) | `messages`, with an output limit in `max_tokens` | Text blocks in `content[]` |
+
+## Choose a model and a key
+
+1. Open the [language model catalog](https://anti.rs/models?group=llm). Select a model, check its context window, capabilities, and token prices, and copy the model ID from its detail page.
+2. Create an **Inference key** in [API Keys](https://anti.rs/app/api-keys). Your available balance must be **greater than $0.10** to start a language model request.
+3. Set the key in your server-side shell.
+
+```bash
+export ANTI_API_KEY="sk-YOUR_INFERENCE_KEY"
+```
+
+## Send a prompt
+
+Replace `YOUR_MODEL_ID` with the ID you copied. This Responses request asks for a short email subject line.
+
+```bash
+curl https://anti.rs/v1/responses \
+  --header "Authorization: Bearer $ANTI_API_KEY" \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "model": "YOUR_MODEL_ID",
+    "input": "Write a subject line for an email reminding readers to return their library books."
+  }'
+```
+
+Read the `text` value of each `output_text` block in the response. To continue the conversation, send the earlier user and assistant messages in order, then append the new user message. For a chat interface, set `stream` to `true` and display each text delta as it arrives.
+
+## Try it in the Playground
+
+Sign in to the [language Playground](https://anti.rs/llm#playground), select an inference key and model, and send a message. Each reply shows input and output tokens, the percentage of input tokens served from cache, and average output tokens per second over the request. The chat clears when you refresh or leave the page.
+
+## Understand the charge
+
+The model catalog shows USD per **one million tokens**. Input, output, cache reads, and cache writes can have different rates. AntiRouter settles a request using its reported usage and the rates in effect for your account when the request finishes. See [task logs](https://anti.rs/app/tasks) for metered usage and the final charge.

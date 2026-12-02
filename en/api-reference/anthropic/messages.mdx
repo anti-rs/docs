@@ -1,0 +1,83 @@
+---
+title: "Anthropic Messages API"
+sidebarTitle: "Messages"
+description: "Send an ordered conversation in the Anthropic Messages format. The model returns its next assistant message."
+api: "POST /v1/messages"
+---
+
+Use your AntiRouter inference key in `Authorization: Bearer $ANTI_API_KEY` and send JSON with `Content-Type: application/json`. For account setup and model selection, see [Language models](/en/get-started/language-models).
+
+<ParamField header="anthropic-version" type="string" required>
+Send `2023-06-01`.
+</ParamField>
+
+## Request body
+
+<ParamField body="model" type="string" required>
+Copy the public model ID from the [language model catalog](https://anti.rs/models?group=llm). Use it in place of `YOUR_MODEL_ID` in the example.
+</ParamField>
+
+<ParamField body="messages" type="array" required>
+Include the user prompt as an object with `role: "user"` and a `content` string. For a follow-up, include previous `user` and `assistant` turns in order.
+</ParamField>
+
+<ParamField body="max_tokens" type="integer" required>
+Maximum number of output tokens to generate. The reply may finish earlier.
+</ParamField>
+
+<ParamField body="stream" type="boolean" default="false">
+Set to `true` for server-sent events (SSE). Leave it out to receive a single JSON response.
+</ParamField>
+
+## Read the response
+
+Read `text` from the blocks in `content` whose `type` is `text`. Check `stop_reason` for `max_tokens` if the answer looks cut short. `usage.input_tokens` counts uncached input. Cache reads and writes are reported separately in `cache_read_input_tokens` and `cache_creation_input_tokens`.
+
+Example response fields are shown below. Token counts are illustrative.
+
+```json
+{
+  "type": "message",
+  "role": "assistant",
+  "content": [
+    {
+      "type": "text",
+      "text": "A friendly reminder to return your library books"
+    }
+  ],
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 22,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 12
+  }
+}
+```
+
+## Stream text as it arrives
+
+Set `"stream": true` in the request and add `-N` to the cURL command to display events as they arrive.
+
+Append `delta.text` from each `content_block_delta` event with `delta.type` equal to `text_delta`. Read input usage from `message_start.message.usage`. The last `message_delta.usage.output_tokens` is the cumulative output count. Finish on `message_stop` and handle an `error` event if generation fails.
+
+```text
+event: content_block_delta
+data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Reminder"}}
+```
+
+<RequestExample>
+
+```bash
+curl https://anti.rs/v1/messages \
+  --header "Authorization: Bearer $ANTI_API_KEY" \
+  --header 'Content-Type: application/json' \
+  --header 'anthropic-version: 2023-06-01' \
+  --data '{
+    "model": "YOUR_MODEL_ID",
+    "max_tokens": 128,
+    "messages": [{"role": "user", "content": "Write a subject line for an email reminding readers to return their library books."}]
+  }'
+```
+
+</RequestExample>

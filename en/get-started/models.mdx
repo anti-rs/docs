@@ -30,7 +30,13 @@ The response has this shape. Model entries and timestamps below are illustrative
 }
 ```
 
-`/compatible-mode/v1/models` returns the same list. Copy `data[].id` into the `model` field when creating a video request.
+`/compatible-mode/v1/models` returns the same list. Copy `data[].id` into the `model` field when calling a model.
+
+## Language models
+
+In the [public catalog](https://anti.rs/api/v1/catalog), select entries with `kind: "llm"` and use the exact `name` as your model ID. The detail page lists the vendor, context window, and supported modalities when available. The catalog’s `price` values are USD **per token**. Multiply by one million to compare them with the rates shown on the model page.
+
+For a first request using Responses or Messages, see [Language models](/en/get-started/language-models).
 
 ## Wan3.0 variants
 

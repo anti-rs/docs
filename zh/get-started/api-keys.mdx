@@ -5,13 +5,13 @@ description: "了解推理密钥与账户密钥的区别，配置 Bearer 鉴权�
 keywords: ["AntiRouter", "Wan3.0", "API Keys"]
 ---
 
-AntiRouter 使用 API Key 验证服务端请求。调用视频生成、任务查询和模型列表接口时，请使用 **Inference key（推理密钥）**，并通过 `Authorization` 请求头传递。
+AntiRouter 使用 API Key 验证服务端请求。调用语言模型、视频生成、任务查询和模型列表接口时，请使用 **Inference key（推理密钥）**，并通过 `Authorization` 请求头传递。
 
 ## 选择密钥类型
 
 | 类型 | 用途 | 可用接口 |
 | --- | --- | --- |
-| `inference` | 模型推理及相关查询 | 视频生成、任务查询、`/v1/models` |
+| `inference` | 模型推理及相关查询 | Responses、Messages、视频生成、任务查询、`/v1/models` |
 | `account` | 只读账户信息 | `/user/billing/balance`、`/user/billing/usage` |
 
 两种密钥不能互换。账户密钥不能用于生成视频或查询视频任务。

@@ -1,0 +1,83 @@
+---
+title: "Anthropic Messages 接口"
+sidebarTitle: "Messages 接口"
+description: "按 Anthropic Messages 格式发送对话记录，模型会返回下一条助手消息。"
+api: "POST /v1/messages"
+---
+
+使用 AntiRouter 推理密钥，通过 `Authorization: Bearer $ANTI_API_KEY` 鉴权。请求正文使用 `Content-Type: application/json`。密钥设置和模型选择见[语言模型入门](/zh/get-started/language-models)。
+
+<ParamField header="anthropic-version" type="string" required>
+填写 `2023-06-01`。
+</ParamField>
+
+## 请求正文
+
+<ParamField body="model" type="string" required>
+从[语言模型列表](https://anti.rs/models?group=llm)复制模型 ID，替换示例中的 `YOUR_MODEL_ID`。
+</ParamField>
+
+<ParamField body="messages" type="array" required>
+每条消息包含 `role` 和 `content`。文本提问使用 `role: "user"`，将提示词写入 `content` 字符串。多轮对话按先后顺序传入已有的 `user` 和 `assistant` 消息。
+</ParamField>
+
+<ParamField body="max_tokens" type="integer" required>
+最多生成的输出 token 数。模型可以在达到上限前结束回复。
+</ParamField>
+
+<ParamField body="stream" type="boolean" default="false">
+设置为 `true` 可接收服务器发送事件（SSE）。省略时返回完整 JSON 响应。
+</ParamField>
+
+## 读取回复
+
+遍历 `content`，读取 `type` 为 `text` 的块中的 `text`。如果回复中途结束，检查 `stop_reason` 是否为 `max_tokens`。`usage.input_tokens` 是普通输入量，缓存读取和写入分别记录在 `cache_read_input_tokens` 和 `cache_creation_input_tokens`。
+
+以下示例节选了常用响应字段，token 数为示例值。
+
+```json
+{
+  "type": "message",
+  "role": "assistant",
+  "content": [
+    {
+      "type": "text",
+      "text": "温馨提醒：您借阅的图书即将到期"
+    }
+  ],
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 22,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 12
+  }
+}
+```
+
+## 逐段读取文本
+
+在请求正文中加入 `"stream": true`，并给 cURL 加上 `-N`，即可在终端实时查看事件。
+
+遇到 `content_block_delta` 事件且 `delta.type` 为 `text_delta` 时，将 `delta.text` 追加到回复。输入用量在 `message_start` 事件的 `message.usage` 中。最后一个 `message_delta` 的 `usage.output_tokens` 是累计输出量。收到 `message_stop` 时结束，收到 `error` 时按失败处理。
+
+```text
+event: content_block_delta
+data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"提醒"}}
+```
+
+<RequestExample>
+
+```bash
+curl https://anti.rs/v1/messages \
+  --header "Authorization: Bearer $ANTI_API_KEY" \
+  --header 'Content-Type: application/json' \
+  --header 'anthropic-version: 2023-06-01' \
+  --data '{
+    "model": "YOUR_MODEL_ID",
+    "max_tokens": 128,
+    "messages": [{"role": "user", "content": "为一封提醒读者归还图书的邮件写一个标题。"}]
+  }'
+```
+
+</RequestExample>
