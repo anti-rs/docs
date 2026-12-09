@@ -15,7 +15,8 @@ api: "POST /api/v1/services/aigc/video-generation/video-synthesis"
 至少提供非空提示词或一项有效素材。
 <Expandable title="输入字段">
   <ParamField body="prompt" type="string">描述生成或编辑目标。纯文本生成时必填。支持中英文，上游会截断超过 25,000 个字符的部分。</ParamField>
-  <ParamField body="media" type="object[]">按使用顺序排列素材。每项都需要 `type` 和公网 HTTP(S) `url`。
+  <ParamField body="media" type="object[]">
+   按使用顺序排列素材。每项都需要 `type` 和公网 HTTP(S) `url`。
     <Expandable title="素材字段">
       <ParamField body="type" type="string" required>首帧图 `first_frame`、尾帧图 `last_frame`、参考图 `reference_image`、参考视频 `reference_video`、参考音频 `reference_audio`。</ParamField>
       <ParamField body="url" type="string" required>素材文件的直链。生成期间须可访问，支持 HTTP 字节范围请求，并具有已知文件大小。</ParamField>

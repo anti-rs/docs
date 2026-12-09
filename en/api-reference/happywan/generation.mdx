@@ -15,7 +15,8 @@ Send an `application/json` request with your inference key as a Bearer token. An
 Supply a nonempty prompt, at least one valid media item, or both.
 <Expandable title="Input fields">
   <ParamField body="prompt" type="string">Describe what to generate or edit. Required for text-only generation. HappyWan accepts English and Chinese and truncates prompts after 25,000 characters.</ParamField>
-  <ParamField body="media" type="object[]">List source files in the order you want to use them. Each item requires a `type` and a public HTTP(S) `url`.
+  <ParamField body="media" type="object[]">
+   List source files in the order you want to use them. Each item requires a `type` and a public HTTP(S) `url`.
     <Expandable title="Media fields">
       <ParamField body="type" type="string" required>Use `first_frame` or `last_frame` for endpoint images. Use `reference_image`, `reference_video`, or `reference_audio` for reference material.</ParamField>
       <ParamField body="url" type="string" required>Direct file URL that remains accessible during generation. The server must support HTTP byte ranges and provide a known file size.</ParamField>
