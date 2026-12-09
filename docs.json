@@ -36,6 +36,13 @@
                 ]
               },
               {
+                "group": "HappyWan",
+                "pages": [
+                  "en/api-reference/happywan/generation",
+                  "en/api-reference/happywan/query-task"
+                ]
+              },
+              {
                 "group": "OpenAI",
                 "pages": [
                   "en/api-reference/openai/responses"
@@ -47,6 +54,12 @@
                   "en/api-reference/anthropic/messages"
                 ]
               }
+            ]
+          },
+          {
+            "group": "Uncensored",
+            "pages": [
+              "en/uncensored/user-agreement"
             ]
           }
         ]
@@ -77,6 +90,13 @@
                 ]
               },
               {
+                "group": "HappyWan",
+                "pages": [
+                  "zh/api-reference/happywan/generation",
+                  "zh/api-reference/happywan/query-task"
+                ]
+              },
+              {
                 "group": "OpenAI",
                 "pages": [
                   "zh/api-reference/openai/responses"
@@ -88,6 +108,12 @@
                   "zh/api-reference/anthropic/messages"
                 ]
               }
+            ]
+          },
+          {
+            "group": "Uncensored",
+            "pages": [
+              "zh/uncensored/user-agreement"
             ]
           }
         ],

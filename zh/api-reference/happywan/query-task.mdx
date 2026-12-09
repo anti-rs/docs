@@ -1,0 +1,170 @@
+---
+title: "查询 HappyWan 视频任务"
+sidebarTitle: "查询任务"
+description: "使用任务 ID 查询 HappyWan 生成状态和视频地址，了解成功、执行中及失败响应、最终计费用量，并使用 Python 轮询结果。"
+keywords: ["AntiRouter", "HappyWan", "Query Task"]
+api: "GET /api/v1/tasks/{task_id}"
+---
+
+通过 AntiRouter 任务查询接口获取 HappyWan 生成进度、视频地址和最终用量。使用[生成视频](/zh/api-reference/happywan/generation) 返回的 `output.task_id`，以及创建任务所属账户的有效推理密钥。
+
+## 路径参数
+
+<ParamField path="task_id" type="string" required>
+创建响应中的 `output.task_id`。请传入实际任务 ID，而不是 `request_id`。只能查询当前密钥所属账户的任务。
+</ParamField>
+
+## 任务状态
+
+| `output.task_status` | 含义 | 下一步 |
+| --- | --- | --- |
+| `PENDING` | 任务已受理，等待处理。 | 稍后继续查询。 |
+| `RUNNING` | 正在生成。 | 稍后继续查询。 |
+| `SUCCEEDED` | 生成成功且用量已确认。 | 读取 `output.video_url` 和 `usage`。 |
+| `FAILED` | 生成失败。 | 停止轮询，查看控制台记录后决定是否重新提交。 |
+| `CANCELED` | 任务已取消。 | 停止轮询，预扣金额退还。 |
+
+HTTP `200` 也可能携带 `FAILED` 或 `CANCELED`，请始终检查任务状态。`CANCELED` 是可能返回的终态，本文档不提供取消任务接口。
+
+## 响应字段
+
+<ResponseField name="request_id" type="string" required>原始生成请求的平台请求 ID，与成功响应头 `X-Request-ID` 一致。</ResponseField>
+<ResponseField name="output" type="object" required>
+  <Expandable title="output 字段">
+    <ResponseField name="task_id" type="string" required>生成任务 ID。</ResponseField>
+    <ResponseField name="task_status" type="string" required>任务状态，见上表。</ResponseField>
+    <ResponseField name="submit_time" type="string" required>任务提交时间，UTC，格式为 `YYYY-MM-DD HH:mm:ss.SSS`。</ResponseField>
+    <ResponseField name="scheduled_time" type="string" required>当前与提交时间相同，不应据此计算排队或实际开始时间。</ResponseField>
+    <ResponseField name="end_time" type="string" required>终态记录时间，UTC；任务未结束时为空字符串。</ResponseField>
+    <ResponseField name="orig_prompt" type="string" required>提交任务时的原始提示词。</ResponseField>
+    <ResponseField name="video_url" type="string" required>成功时返回的视频地址；尚无结果时为空字符串。</ResponseField>
+  </Expandable>
+</ResponseField>
+<ResponseField name="usage" type="object">
+仅在完成结算后返回，执行中和失败任务通常没有此字段。
+  <Expandable title="usage 字段">
+    <ResponseField name="video_count" type="integer">视频数量，当前为 `1`。</ResponseField>
+    <ResponseField name="duration" type="integer">总计费秒数，等于输入参考视频计费秒数加输出计费秒数。</ResponseField>
+    <ResponseField name="input_video_duration" type="integer">参考视频总时长向下取整后的计费秒数。</ResponseField>
+    <ResponseField name="output_video_duration" type="integer">固定时长任务为请求秒数；智能时长为实测输出时长向上取整后的秒数。</ResponseField>
+    <ResponseField name="SR" type="integer">请求分辨率对应值：480、720 或 1080，并非视频尺寸探测结果。</ResponseField>
+    <ResponseField name="ratio" type="string">请求中的宽高比值，并非视频尺寸探测结果。</ResponseField>
+  </Expandable>
+</ResponseField>
+
+## 轮询示例
+
+建议从每 3 秒一次开始轮询，按应用需求调整间隔。下面的 Python 示例只查询已有任务，使用标准库，无需安装第三方包。先设置 `ANTI_API_KEY` 和 `TASK_ID`。
+
+```python Python
+import json
+import os
+import time
+from urllib.parse import quote
+from urllib.request import Request, urlopen
+
+# Set TASK_ID to the output.task_id returned by the generation request.
+task_id = os.environ["TASK_ID"]
+url = "https://anti.rs/api/v1/tasks/" + quote(task_id, safe="")
+headers = {"Authorization": "Bearer " + os.environ["ANTI_API_KEY"]}
+deadline = time.monotonic() + 600
+
+while time.monotonic() < deadline:
+    request = Request(url, headers=headers)
+    with urlopen(request, timeout=120) as response:
+        result = json.load(response)
+    output = result["output"]
+    status = output["task_status"]
+    if status == "SUCCEEDED":
+        print(output["video_url"])
+        break
+    if status in ("FAILED", "CANCELED"):
+        raise RuntimeError("Task ended with status: " + status)
+    if status not in ("PENDING", "RUNNING"):
+        raise RuntimeError("Unexpected task status: " + status)
+    time.sleep(3)
+else:
+    raise TimeoutError("Polling stopped. Query the same task ID later.")
+```
+
+示例在本地轮询 10 分钟后停止，这不是平台的任务超时限制。停止轮询不会取消任务，可以保留任务 ID 稍后继续查询。网络错误或 HTTP 错误会中止此示例；生产应用可为查询增加有上限的退避重试。
+
+## 错误处理与费用
+
+- `401 unauthorized`：确认推理密钥有效、已启用，且请求 IP 满足白名单。
+- `404 not_found`：确认任务 ID 正确，且密钥属于创建任务的账户。
+- `502 upstream_unavailable`：暂时无法获取有效状态，稍后重试同一个查询。
+- `503 metering_unavailable`：结果用量暂未确认，稍后继续查询并在控制台查看状态。
+
+查询已有任务不会新建生成订单。任务失败或取消时释放原预扣金额；成功后的费用与用量可在[调用记录](https://anti.rs/app/tasks)和[Billing](https://anti.rs/app/billing)核对。
+
+<Note>
+响应示例中的 ID、时间和 `example.com` 视频地址仅用于说明结构。请使用实际响应中的 `video_url`，并将需要长期保留的成片下载到你自己的存储中。
+</Note>
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url "https://anti.rs/api/v1/tasks/$TASK_ID" \
+  --header "Authorization: Bearer $ANTI_API_KEY"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json SUCCEEDED
+{
+  "request_id": "3c22bd6d-4101-4c7d-8430-b7af1050e842",
+  "output": {
+    "task_id": "example-task-id",
+    "task_status": "SUCCEEDED",
+    "submit_time": "2026-11-30 08:00:00.000",
+    "scheduled_time": "2026-11-30 08:00:00.000",
+    "end_time": "2026-11-30 08:01:20.000",
+    "orig_prompt": "A paper boat floats along a quiet stream at sunrise. Slow tracking shot, soft natural light.",
+    "video_url": "https://example.com/generated-video.mp4"
+  },
+  "usage": {
+    "video_count": 1,
+    "duration": 5,
+    "input_video_duration": 0,
+    "output_video_duration": 5,
+    "SR": 720,
+    "ratio": "16:9"
+  }
+}
+```
+
+```json RUNNING
+{
+  "request_id": "3c22bd6d-4101-4c7d-8430-b7af1050e842",
+  "output": {
+    "task_id": "example-task-id",
+    "task_status": "RUNNING",
+    "submit_time": "2026-11-30 08:00:00.000",
+    "scheduled_time": "2026-11-30 08:00:00.000",
+    "end_time": "",
+    "orig_prompt": "A paper boat floats along a quiet stream at sunrise. Slow tracking shot, soft natural light.",
+    "video_url": ""
+  }
+}
+```
+
+```json FAILED
+{
+  "request_id": "3c22bd6d-4101-4c7d-8430-b7af1050e842",
+  "output": {
+    "task_id": "example-task-id",
+    "task_status": "FAILED",
+    "submit_time": "2026-11-30 08:00:00.000",
+    "scheduled_time": "2026-11-30 08:00:00.000",
+    "end_time": "2026-11-30 08:01:20.000",
+    "orig_prompt": "A paper boat floats along a quiet stream at sunrise. Slow tracking shot, soft natural light.",
+    "video_url": ""
+  }
+}
+```
+
+</ResponseExample>

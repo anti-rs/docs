@@ -1,0 +1,100 @@
+---
+title: "Create a HappyWan video task"
+sidebarTitle: "Generation"
+description: "Generate video from text, frames, or reference media, or edit an existing video."
+api: "POST /api/v1/services/aigc/video-generation/video-synthesis"
+---
+
+Send an `application/json` request with your inference key as a Bearer token. An accepted request returns HTTP 200. Save `output.task_id` to [query the task and download the finished video](/en/api-reference/happywan/query-task).
+
+## Request body
+
+<ParamField body="model" type="string" required>Public HappyWan model ID, such as `happywan`. Use an enabled ID from your account’s model list.</ParamField>
+
+<ParamField body="input" type="object" required>
+Supply a nonempty prompt, at least one valid media item, or both.
+<Expandable title="Input fields">
+  <ParamField body="prompt" type="string">Describe what to generate or edit. Required for text-only generation. HappyWan accepts English and Chinese and truncates prompts after 25,000 characters.</ParamField>
+  <ParamField body="media" type="object[]">List source files in the order you want to use them. Each item requires a `type` and a public HTTP(S) `url`.
+    <Expandable title="Media fields">
+      <ParamField body="type" type="string" required>Use `first_frame` or `last_frame` for endpoint images. Use `reference_image`, `reference_video`, or `reference_audio` for reference material.</ParamField>
+      <ParamField body="url" type="string" required>Direct file URL that remains accessible during generation. The server must support HTTP byte ranges and provide a known file size.</ParamField>
+    </Expandable>
+  </ParamField>
+</Expandable>
+</ParamField>
+
+<ParamField body="parameters" type="object">
+Optional generation settings. Omit this object to use the field defaults.
+<Expandable title="Generation parameters">
+  <ParamField body="reference_task_type" type="string">Defaults to `auto`. When providing a reference video, explicitly select `reference` to guide generation or `edit` to edit the video. HappyWan does not support `extend`.</ParamField>
+  <ParamField body="duration" type="integer">Fixed output duration in whole seconds, from 2 through 45 inclusive. Omit the field or send `0` or `-1` for automatic duration. Editing requires automatic duration.</ParamField>
+  <ParamField body="resolution" type="string">Output resolution. Accepts `480P`, `720P`, or `1080P`. Defaults to `1080P`.</ParamField>
+  <ParamField body="ratio" type="string">Defaults to `adaptive`. Other values are `21:9`, `16:9`, `4:3`, `1:1`, `3:4`, and `9:16`. Editing requires `adaptive`.</ParamField>
+  <ParamField body="audio" type="boolean">Defaults to `true` for video with sound. Send `false` for silent output.</ParamField>
+  <ParamField body="watermark" type="boolean">Defaults to `false`. Send `true` to add a watermark.</ParamField>
+  <ParamField body="return_last_frame" type="boolean">Defaults to `false`. Send `true` to request a JPEG of the final frame from the model. The current AntiRouter task response exposes only the finished video URL.</ParamField>
+  <ParamField body="output_format" type="string">Output container format. Accepts `mp4` (default) or `mov`.</ParamField>
+</Expandable>
+</ParamField>
+
+## Media requirements
+
+Supply at most one first frame and one last frame. Reference images, videos, and audio share a limit of five items. The combined original duration of all reference videos must be strictly under 15 seconds. HappyWan rejects `file` and `link` media types. Base64 data, temporary OSS addresses, and live streams are unsupported. Omit `seed`, `prompt_extend`, and `wait` from the request.
+
+| Media | Formats accepted by AntiRouter | Per-file limit | Dimensions |
+| --- | --- | --- | --- |
+| Image | JPEG, PNG, BMP, WebP | 10 MiB | Each dimension must be 240–8000 pixels. The longer side may be at most eight times the shorter side. |
+| Video | MP4, MOV | 100 MiB | Same as images |
+| Audio | WAV, MP3 | 15 MiB | No dimension requirement |
+
+## Edit an existing video
+
+Replace the example URL with a publicly accessible video file. This request uses adaptive framing and allows the model to determine the output duration.
+
+```json
+{
+  "model": "happywan",
+  "input": {
+    "prompt": "Change the scene to dusk and preserve the person's movements.",
+    "media": [{"type": "reference_video", "url": "https://example.com/clip.mp4"}]
+  },
+  "parameters": {"reference_task_type": "edit", "duration": -1, "ratio": "adaptive"}
+}
+```
+
+## Response and billing
+
+The platform returns its `request_id` in the body and the `X-Request-ID` header. Use `output.task_id` for polling. Read `output.task_status` for the current state. AntiRouter reserves credits before submitting at the rate for the requested resolution. Fixed-duration tasks use the requested output seconds. Automatic-duration tasks reserve 30 output seconds and settle on measured output rounded up to whole seconds. Both include the combined reference-video duration rounded down to whole seconds. If submission times out, check your task history before retrying.
+
+| HTTP | Error code | What to check |
+| --- | --- | --- |
+| 400 | `bad_request` | Check JSON syntax, edit duration, reference-video mode, and use of `file` or `link`. |
+| 400 | `invalid_model_request` | Check that a fixed duration is between 2 and 45 seconds. |
+| 400 | `too_many_reference_media` / `reference_video_duration_limit_exceeded` | Reduce the number of references or shorten the reference videos. |
+| 401 / 402 | `unauthorized` / `insufficient_balance` | Check the inference key or available credits for the hold. |
+| 404 | `not_found` | Verify the public model ID is enabled. |
+| 502 / 503 | `upstream_unavailable` / `metering_unavailable` | Check task history or pricing availability for the requested resolution. |
+
+<RequestExample>
+
+```bash cURL
+curl --request POST 'https://anti.rs/api/v1/services/aigc/video-generation/video-synthesis' \
+  --header "Authorization: Bearer $ANTI_API_KEY" \
+  --header 'Content-Type: application/json' \
+  --data '{"model":"happywan","input":{"prompt":"A paper boat drifts across a lake."},"parameters":{"duration":5,"resolution":"720P","ratio":"16:9"}}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{"request_id":"example-request-id","output":{"task_id":"example-task-id","task_status":"PENDING"}}
+```
+
+```json 400
+{"error":"bad_request","message":"请求参数错误 编辑视频时无法指定时长"}
+```
+
+</ResponseExample>

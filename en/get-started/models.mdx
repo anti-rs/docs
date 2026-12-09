@@ -1,8 +1,8 @@
 ---
 title: "Choose models and understand pricing"
 sidebarTitle: "Models"
-description: "Discover enabled model IDs, compare Wan3.0 resolution options, inspect the public catalog, and understand fixed and automatic video duration billing."
-keywords: ["AntiRouter", "Wan3.0", "Models"]
+description: "Discover enabled model IDs, compare Wan3.0 and HappyWan resolutions and durations, inspect the public catalog, and understand fixed and automatic video duration billing."
+keywords: ["AntiRouter", "Wan3.0", "HappyWan", "Models"]
 ---
 
 The `model` field selects a model by its AntiRouter ID. Query the currently enabled models before choosing a resolution and request parameters. Model availability, names, and prices can change.
@@ -45,7 +45,13 @@ For a first request using Responses or Messages, see [Language models](/en/get-s
 | `wan3.0-video` | `480p`, `720p`, `1080p` |
 | `wan3.0-video-prime` | `480p`, `720p`, `1080p` |
 
-These are the Wan3.0 family IDs and resolution options. Check the live list for current availability. All variants use the same [Generation endpoint](/en/api-reference/wan3/generation), with fixed durations of 3–14 seconds or `-1` for automatic duration.
+These are the Wan3.0 family IDs and resolution options. Check the live list for current availability. All variants use the same [Generation endpoint](/en/api-reference/wan3/generation), with fixed durations of 2–30 seconds or `-1` for automatic duration.
+
+## HappyWan
+
+`happywan` supports `480P`, `720P`, and `1080P`, with `1080P` as the default. Fixed durations range from **2 to 45 whole seconds**, inclusive. Omit `parameters.duration` or send `0` or `-1` to use automatic duration. Video editing (`reference_task_type=edit`) requires automatic duration.
+
+After submitting a request, use the returned `output.task_id` to check progress and retrieve the finished video URL. See [Generation](/en/api-reference/happywan/generation) and [Query Task](/en/api-reference/happywan/query-task).
 
 ## Inspect parameters and prices
 

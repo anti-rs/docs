@@ -75,7 +75,7 @@ curl --request GET \
 | --- | --- |
 | `401 unauthorized` | 检查密钥是否为推理类型、是否启用，以及 IP 白名单。 |
 | `402 insufficient_balance` | 充值后重新提交。 |
-| `400 invalid_model_request` | 明确设置 `parameters.duration` 为 3–14 或 `-1`。 |
+| `400 invalid_model_request` | 明确设置 `parameters.duration` 为 2–30 或 `-1`。 |
 | 查询超时 | 保存任务 ID，稍后继续查询，不要因此重复提交生成请求。 |
 
 完整参数见[Generation](/zh/api-reference/wan3/generation)，任务状态与 Python 轮询示例见[Query Task](/zh/api-reference/wan3/query-task)。

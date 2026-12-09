@@ -1,8 +1,8 @@
 ---
 title: "选择模型与查看价格"
 sidebarTitle: "模型"
-description: "获取可用模型 ID，比较 Wan3.0 型号的分辨率选项，查看公开模型目录，并了解固定时长与智能时长的视频计费方式。"
-keywords: ["AntiRouter", "Wan3.0", "Models"]
+description: "获取可用模型 ID，查看 Wan3.0 和 HappyWan 的分辨率与时长范围，查看公开模型目录，并了解固定时长与智能时长的视频计费方式。"
+keywords: ["AntiRouter", "Wan3.0", "HappyWan", "Models"]
 ---
 
 在 AntiRouter 中，`model` 是请求使用的模型 ID。先查询当前已启用的模型，再选择适合的分辨率和参数；模型名称、可用状态和价格可能更新。
@@ -45,7 +45,13 @@ curl https://anti.rs/v1/models \
 | `wan3.0-video` | `480p`, `720p`, `1080p` |
 | `wan3.0-video-prime` | `480p`, `720p`, `1080p` |
 
-以上为 Wan3.0 系列的型号与分辨率选项，实际开放情况以实时列表为准。所有型号通过同一个[Generation 接口](/zh/api-reference/wan3/generation)调用，固定时长为 3–14 秒，`-1` 表示智能时长。
+以上为 Wan3.0 系列的型号与分辨率选项，实际开放情况以实时列表为准。所有型号通过同一个[Generation 接口](/zh/api-reference/wan3/generation)调用，固定时长为 2–30 秒，`-1` 表示智能时长。
+
+## HappyWan
+
+`happywan` 支持 `480P`、`720P` 和 `1080P`，默认使用 `1080P`。固定时长可选 **2–45 秒**之间的整数（含两端）。省略 `parameters.duration` 或传入 `0`、`-1` 时使用智能时长。编辑视频（`reference_task_type=edit`）仅支持智能时长。
+
+提交请求后，使用返回的 `output.task_id` 查询进度和成片地址。详见[生成视频](/zh/api-reference/happywan/generation)和[查询任务](/zh/api-reference/happywan/query-task)。
 
 ## 查看参数与价格
 

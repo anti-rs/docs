@@ -9,7 +9,7 @@ api: "POST /api/v1/services/aigc/video-generation/video-synthesis"
 使用 AntiRouter 的 Wan3.0 生成接口，将提示词和可选媒体素材提交为异步视频任务。请求受理后返回任务 ID，请保存该 ID 并调用[Query Task](/zh/api-reference/wan3/query-task)获取状态和成片。
 
 <Note>
-本文中的请求使用推理密钥。生成会预扣账户余额；固定输出时长为 3–14 秒，或传入 `-1` 使用智能时长。示例 ID 和资源地址仅用于说明响应格式。
+本文中的请求使用推理密钥。生成会预扣账户余额；固定输出时长为 2–30 秒，或传入 `-1` 使用智能时长。示例 ID 和资源地址仅用于说明响应格式。
 </Note>
 
 ## 请求参数
@@ -37,8 +37,8 @@ api: "POST /api/v1/services/aigc/video-generation/video-synthesis"
 <ParamField body="parameters" type="object" required>
 生成参数。请明确设置时长、分辨率、宽高比和所需的音频、提示词扩展选项。
 <Expandable title="parameters 字段">
-  <ParamField body="duration" type="integer" required>
-    固定输出时长，整数 3–14，单位为秒；`-1` 表示智能时长。必须显式提供，不要省略或传入 `0`。
+  <ParamField body="duration" type="integer">
+    固定输出时长，整数 2–30，单位为秒；`-1` 表示智能时长。省略或传入 `0` 也会使用智能时长。编辑视频仅支持智能时长。
   </ParamField>
   <ParamField body="resolution" type="string">
     输出分辨率。标准及 Prime 型号使用 `480p`、`720p` 或 `1080p`；Pro 及 Prime Pro 型号使用 `1080p`、`2k` 或 `4k`。建议显式指定并确认对应价格可用。
@@ -114,7 +114,7 @@ api: "POST /api/v1/services/aigc/video-generation/video-synthesis"
 
 | HTTP | `error` | 处理方式 |
 | --- | --- | --- |
-| `400` | `invalid_model_request` | 检查时长是否为 3–14 或 `-1`，及媒体参数是否有效。 |
+| `400` | `invalid_model_request` | 检查时长是否为 2–30 或 `-1`，及媒体参数是否有效。 |
 | `400` | `duplicate_media` | 首帧、尾帧、file、link 各最多 1 项。 |
 | `400` | `conflicting_file_and_link` | file 和 link 只保留一种。 |
 | `400` | `conflicting_frames_and_references` | 使用单一素材模式，移除冲突输入。 |

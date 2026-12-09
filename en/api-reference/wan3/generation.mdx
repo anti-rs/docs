@@ -9,7 +9,7 @@ api: "POST /api/v1/services/aigc/video-generation/video-synthesis"
 Submit a prompt and optional media to the AntiRouter Wan3.0 endpoint to create an asynchronous video task. Save the returned task ID and use [Query Task](/en/api-reference/wan3/query-task) to retrieve its status and finished video.
 
 <Note>
-Use an inference key. Generation reserves account credits. Fixed output durations are 3–14 seconds; use `-1` for automatic duration. Example IDs and resource URLs illustrate the response format only.
+Use an inference key. Generation reserves account credits. Fixed output durations are 2–30 seconds; use `-1` for automatic duration. Example IDs and resource URLs illustrate the response format only.
 </Note>
 
 ## Request body
@@ -37,8 +37,8 @@ Content to generate, including a prompt and optional source media.
 <ParamField body="parameters" type="object" required>
 Generation options. Explicitly set duration, resolution, aspect ratio, and the audio and prompt-expansion options you need.
 <Expandable title="parameters fields">
-  <ParamField body="duration" type="integer" required>
-    Fixed output duration in whole seconds, from 3 to 14, or `-1` for automatic duration. Set this field explicitly; do not omit it or send `0`.
+  <ParamField body="duration" type="integer">
+    Fixed output duration in whole seconds, from 2 to 30, or `-1` for automatic duration. Omitting this field or sending `0` also selects automatic duration. Editing requires automatic duration.
   </ParamField>
   <ParamField body="resolution" type="string">
     Output resolution. Standard and Prime variants accept `480p`, `720p`, or `1080p`. Pro and Prime Pro variants accept `1080p`, `2k`, or `4k`. Set it explicitly and check that pricing is available for that resolution.
@@ -114,7 +114,7 @@ Submit once and save the task ID. A connection timeout does not prove creation f
 
 | HTTP | `error` | Next action |
 | --- | --- | --- |
-| `400` | `invalid_model_request` | Check duration is 3–14 or `-1`, and verify media parameters. |
+| `400` | `invalid_model_request` | Check duration is 2–30 or `-1`, and verify media parameters. |
 | `400` | `duplicate_media` | Use at most one first frame, last frame, file, and link. |
 | `400` | `conflicting_file_and_link` | Keep either file or link. |
 | `400` | `conflicting_frames_and_references` | Choose one media workflow and remove conflicting inputs. |
