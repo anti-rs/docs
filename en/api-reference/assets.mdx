@@ -1,0 +1,102 @@
+---
+title: "Upload an attachment"
+description: "Upload an image, video, or audio file with an inference key and use the returned URL in a video generation request."
+api: "POST /v1/assets/"
+---
+
+Upload one file per request. AntiRouter saves the attachment to the asset library of the account that owns the inference key. Use the returned `url` in `input.media[].url` of a [video generation request](/en/api-reference/wan3/generation) to supply a first frame or reference media.
+
+## Example request
+
+Set `ANTI_API_KEY` to your [inference key](/en/get-started/api-keys). These examples upload `frame.png` from the current directory. To upload another file, change both the path and the MIME type.
+
+<CodeGroup>
+```bash cURL
+file="frame.png"
+curl "https://anti.rs/v1/assets/" \
+  -H "Authorization: Bearer $ANTI_API_KEY" \
+  -F "file=@$file" \
+  -F "mime=image/png" \
+  -F "size=$(wc -c < "$file" | tr -d '[:space:]')"
+```
+
+```python Python
+import os
+from pathlib import Path
+import requests
+
+path = Path("frame.png")
+with path.open("rb") as file:
+    response = requests.post(
+        "https://anti.rs/v1/assets/",
+        headers={"Authorization": f"Bearer {os.environ['ANTI_API_KEY']}"},
+        files={"file": (path.name, file, "image/png")},
+        data={"mime": "image/png", "size": path.stat().st_size},
+    )
+response.raise_for_status()
+print(response.json()["url"])
+```
+</CodeGroup>
+
+## Request parameters
+
+Use `multipart/form-data`. Let your HTTP client generate the `Content-Type` header with the multipart boundary.
+
+| Required field | Type | Description |
+| --- | --- | --- |
+| `file` | File | One nonempty file. Include the extension in the filename. |
+| `mime` | String | Send the file's MIME type as a separate form field, such as `image/png`, `video/mp4`, or `audio/mpeg`. |
+| `size` | Integer | Exact file size in bytes, excluding multipart overhead. |
+
+The upload limit is **500 MiB** per file. Generation models have their own format, size, and duration limits.
+
+| Media category | Supported extensions |
+| --- | --- |
+| Image | JPG, JPEG, PNG, BMP, WebP, HEIC, HEIF, TIF, TIFF, GIF |
+| Video | MP4, MOV |
+| Audio | MP3, WAV |
+
+## Success response
+
+HTTP `201 Created` returns the asset object directly. The URL and IDs below are examples.
+
+```json
+{
+  "id": 123,
+  "user_id": 42,
+  "type": "upload",
+  "mime_type": "image",
+  "filename": "frame.png",
+  "url": "https://example.com/assets/frame.png",
+  "prompt": "",
+  "created_at": "2026-12-13T09:30:00Z",
+  "updated_at": "2026-12-13T09:30:00Z"
+}
+```
+
+| Field | Description |
+| --- | --- |
+| `id`, `user_id` | Asset ID and owner's user ID. |
+| `url` | Direct file URL to use in generation requests. |
+| `type`, `prompt` | Asset source and prompt. Defaults are `upload` and an empty string, respectively. |
+| `mime_type` | Media category, one of `image`, `video`, or `audio`. For example, a request with `image/png` returns `image`. |
+| `filename` | Original filename. |
+| `created_at`, `updated_at` | Creation and last update timestamps in RFC 3339 format. |
+
+## Error response
+
+For example, a mismatch between the submitted size and the actual byte count returns HTTP `400`.
+
+```json
+{
+  "error": "bad_request",
+  "message": "请求参数错误 invalid upload MIME type or size"
+}
+```
+
+| HTTP status | Error code | What to do |
+| --- | --- | --- |
+| 400 | `bad_request` | Check the file count, extension, MIME type, and byte count. |
+| 401 | `unauthorized` | Check the Bearer header and inference key. |
+| 413 | `file_too_large` | Reduce the file size and upload again. |
+| 502 | `upload_failed` | The upstream storage service failed to accept the file. Check `message` for details. |

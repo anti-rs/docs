@@ -29,6 +29,7 @@
           {
             "group": "API Reference",
             "pages": [
+              "en/api-reference/assets",
               {
                 "group": "Wan3.0",
                 "pages": [
@@ -93,6 +94,7 @@
           {
             "group": "API 参考",
             "pages": [
+              "zh/api-reference/assets",
               {
                 "group": "Wan3.0",
                 "pages": [

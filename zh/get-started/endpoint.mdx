@@ -11,6 +11,7 @@ AntiRouter 的 API 基础地址是 `https://anti.rs`。将下表中的完整路�
 
 | 方法 | 路径 | 用途 | 鉴权 |
 | --- | --- | --- | --- |
+| `POST` | [`/v1/assets/`](/zh/api-reference/assets) | 上传图片、视频或音频 | 推理密钥 |
 | `POST` | `/api/v1/services/aigc/video-generation/video-synthesis` | 创建视频任务 | 推理密钥 |
 | `GET` | `/api/v1/tasks/{task_id}` | 查询视频任务 | 推理密钥 |
 | `POST` | [`/v1/responses`](/zh/api-reference/openai/responses) | 按 OpenAI Responses 格式生成文本 | 推理密钥 |
@@ -31,7 +32,7 @@ AntiRouter 的 API 基础地址是 `https://anti.rs`。将下表中的完整路�
 ## 请求约定
 
 - 使用 HTTPS，通过 `Authorization: Bearer <API_KEY>` 传递相应类型的密钥。
-- POST 请求使用 `Content-Type: application/json`，正文为 UTF-8 JSON。
+- 附件上传使用 `multipart/form-data`。其他 POST 请求使用 `application/json`，正文为 UTF-8 JSON。
 - 生成与查询任务成功时返回 HTTP `200`。异步生成不需要额外的异步请求头。
 - 视频任务成功响应中的 `request_id` 和响应头 `X-Request-ID` 标识平台生成请求；`output.task_id` 用于任务查询。请分别保存，不要混用。
 - 语音合成响应中，先检查 `base_resp.status_code`，非零时读取 `base_resp.status_msg`。异步任务使用 `task_id` 查询进度，成功后用 `file_id` 获取下载地址。

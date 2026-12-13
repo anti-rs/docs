@@ -1,0 +1,102 @@
+---
+title: "上传附件"
+description: "使用推理密钥上传图片、视频或音频，获取可用于视频生成的素材 URL。"
+api: "POST /v1/assets/"
+---
+
+每次上传一个文件。上传成功后，附件会保存到推理密钥所属账户的素材库。将响应中的 `url` 填入[视频生成请求](/zh/api-reference/wan3/generation)的 `input.media[].url`，即可用作首帧或参考素材。
+
+## 请求示例
+
+将[推理密钥](/zh/get-started/api-keys)设为环境变量 `ANTI_API_KEY`。以下示例上传当前目录下的 `frame.png`。更换文件时，请同时修改文件路径和 MIME 类型。
+
+<CodeGroup>
+```bash cURL
+file="frame.png"
+curl "https://anti.rs/v1/assets/" \
+  -H "Authorization: Bearer $ANTI_API_KEY" \
+  -F "file=@$file" \
+  -F "mime=image/png" \
+  -F "size=$(wc -c < "$file" | tr -d '[:space:]')"
+```
+
+```python Python
+import os
+from pathlib import Path
+import requests
+
+path = Path("frame.png")
+with path.open("rb") as file:
+    response = requests.post(
+        "https://anti.rs/v1/assets/",
+        headers={"Authorization": f"Bearer {os.environ['ANTI_API_KEY']}"},
+        files={"file": (path.name, file, "image/png")},
+        data={"mime": "image/png", "size": path.stat().st_size},
+    )
+response.raise_for_status()
+print(response.json()["url"])
+```
+</CodeGroup>
+
+## 请求参数
+
+使用 `multipart/form-data`。让客户端自动生成包含分隔符的 `Content-Type` 请求头。
+
+| 必填字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `file` | 文件 | 单个非空文件，文件名需保留扩展名。 |
+| `mime` | 字符串 | 文件的 MIME 类型，例如 `image/png`、`video/mp4` 或 `audio/mpeg`。需作为独立表单字段提交。 |
+| `size` | 整数 | 文件本身的字节数，不含表单开销。必须与实际文件大小一致。 |
+
+单个文件最大 **500 MiB**。生成模型对素材格式、大小和时长另有限制。
+
+| 媒体类别 | 支持的扩展名 |
+| --- | --- |
+| 图片 | JPG、JPEG、PNG、BMP、WebP、HEIC、HEIF、TIF、TIFF、GIF |
+| 视频 | MP4、MOV |
+| 音频 | MP3、WAV |
+
+## 成功响应
+
+HTTP `201 Created` 直接返回素材对象。示例中的地址和 ID 仅用于说明。
+
+```json
+{
+  "id": 123,
+  "user_id": 42,
+  "type": "upload",
+  "mime_type": "image",
+  "filename": "frame.png",
+  "url": "https://example.com/assets/frame.png",
+  "prompt": "",
+  "created_at": "2026-12-13T09:30:00Z",
+  "updated_at": "2026-12-13T09:30:00Z"
+}
+```
+
+| 字段 | 说明 |
+| --- | --- |
+| `id`、`user_id` | 素材 ID 和所属用户 ID。 |
+| `url` | 文件直链。后续生成请求使用此地址。 |
+| `type`、`prompt` | 素材来源和提示词，默认分别为 `upload` 和空字符串。 |
+| `mime_type` | 媒体类别，取值为 `image`、`video` 或 `audio`。例如，请求传入 `image/png` 时返回 `image`。 |
+| `filename` | 上传时的文件名。 |
+| `created_at`、`updated_at` | 素材创建和更新时间，使用 RFC 3339 格式。 |
+
+## 错误响应
+
+例如，提交的文件大小与实际字节数不一致时，接口返回 HTTP `400`。
+
+```json
+{
+  "error": "bad_request",
+  "message": "请求参数错误 invalid upload MIME type or size"
+}
+```
+
+| HTTP 状态码 | 错误码 | 处理方式 |
+| --- | --- | --- |
+| 400 | `bad_request` | 检查文件数量、扩展名、MIME 类型和字节数。 |
+| 401 | `unauthorized` | 检查 Bearer 请求头和推理密钥。 |
+| 413 | `file_too_large` | 缩小文件后重新上传。 |
+| 502 | `upload_failed` | 上游存储上传失败，查看 `message` 获取原因。 |

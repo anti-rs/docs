@@ -11,6 +11,7 @@ The AntiRouter API base URL is `https://anti.rs`. Append a complete path from th
 
 | Method | Path | Purpose | Authentication |
 | --- | --- | --- | --- |
+| `POST` | [`/v1/assets/`](/en/api-reference/assets) | Upload an image, video, or audio file | Inference key |
 | `POST` | `/api/v1/services/aigc/video-generation/video-synthesis` | Create a video task | Inference key |
 | `GET` | `/api/v1/tasks/{task_id}` | Query a video task | Inference key |
 | `POST` | [`/v1/responses`](/en/api-reference/openai/responses) | Generate text in the OpenAI Responses format | Inference key |
@@ -31,7 +32,7 @@ All Wan3.0 variants share the video generation path. Select a variant with the r
 ## Request conventions
 
 - Use HTTPS and pass the appropriate key as `Authorization: Bearer <API_KEY>`.
-- Send POST bodies as UTF-8 JSON with `Content-Type: application/json`.
+- Use `multipart/form-data` for attachment uploads. Send other POST bodies as UTF-8 JSON with `Content-Type: application/json`.
 - Successful generation and task-query requests return HTTP `200`. No additional asynchronous-request header is required.
 - For video tasks, the response's `request_id` and `X-Request-ID` header identify the platform generation request. Use `output.task_id` for task queries. Store both IDs separately.
 - For speech responses, check `base_resp.status_code` and read `base_resp.status_msg` on nonzero codes. For asynchronous speech, query by `task_id` and use `file_id` after success.
