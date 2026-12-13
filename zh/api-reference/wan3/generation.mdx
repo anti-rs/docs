@@ -54,6 +54,12 @@ api: "POST /api/v1/services/aigc/video-generation/video-synthesis"
 
 ## 媒体类型
 
+<Tip>
+**使用本地素材**
+
+通过[附件上传接口](/zh/api-reference/assets)上传图片、视频或音频，再将返回的 `url` 填入生成请求的 `input.media[].url`。例如，用图片作为首帧时，将同一项的 `type` 设为 `first_frame`。
+</Tip>
+
 参考图片、参考视频和参考音频合计最多 20 项。
 
 | `type` | 用途 | 使用方式 |

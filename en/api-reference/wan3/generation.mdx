@@ -54,6 +54,12 @@ Generation options. Explicitly set duration, resolution, aspect ratio, and the a
 
 ## Media types
 
+<Tip>
+**Using local media**
+
+[Upload your image, video, or audio file](/en/api-reference/assets), then use the returned `url` in `input.media[].url` of your generation request. To use an image as the first frame, set `type` to `first_frame` on the same media item.
+</Tip>
+
 Each request accepts up to 20 reference images, videos, and audio clips combined.
 
 | `type` | Purpose | Usage |
