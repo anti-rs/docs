@@ -1,0 +1,195 @@
+---
+title: "MiniMax text to speech and streaming"
+sidebarTitle: "Text to speech"
+description: "Select a voice, speed, and audio format. Receive a complete recording, a download URL, or a stream of audio clips."
+api: "POST /v1/t2a_v2"
+---
+
+Send a JSON request with an AntiRouter inference key. See [Speech models](/en/get-started/speech-models) for setup or [Create a task](/en/api-reference/minimax/create-task) for longer texts.
+
+## Request body
+
+<ParamField body="model" type="string" required>
+`speech-2.8-hd` or `speech-2.8-turbo`.
+</ParamField>
+
+<ParamField body="text" type="string" required>
+Supply 1–9,999 characters including some non-whitespace text. Use line breaks for paragraphs or `<#0.5#>` between phrases for a half-second pause. For pronunciation and expressive tags, see [MiniMax text controls](https://platform.minimax.io/docs/api-reference/speech-t2a-http).
+</ParamField>
+
+<ParamField body="voice_setting" type="object">
+  <Expandable title="Voice and delivery">
+    <ParamField body="voice_id" type="string">System voice ID, such as `English_Graceful_Lady`. Browse the [MiniMax system voice list](https://platform.minimax.io/docs/faq/system-voice-id).</ParamField>
+    <ParamField body="speed" type="number">Speed multiplier from 0.5 to 2.</ParamField>
+    <ParamField body="vol" type="number">Volume multiplier greater than 0 and up to 10.</ParamField>
+    <ParamField body="pitch" type="integer">Pitch adjustment from -12 to 12.</ParamField>
+    <ParamField body="emotion" type="string">`happy`, `sad`, `angry`, `fearful`, `disgusted`, `surprised`, `calm`, `fluent`.</ParamField>
+    <ParamField body="english_normalization" type="boolean">Enable English text normalization.</ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="language_boost" type="string">
+Set a language or dialect, for example `English`, `Chinese`, or `Chinese,Yue`. Use `auto` for automatic detection.
+</ParamField>
+
+<Note>
+Get the current `voice_id`, `language_boost`, and `emotion` values from [AntiRouter speech options](https://anti.rs/api/v1/speech/options). This public endpoint requires no key. Preserve the exact capitalization.
+</Note>
+
+<ParamField body="audio_setting" type="object">
+  <Expandable title="Audio encoding">
+    <ParamField body="format" type="string" default="mp3">`mp3`, `pcm`, `flac`.</ParamField>
+    <ParamField body="sample_rate" type="integer" default="32000">Sample rate in Hz. Choose from `8000`, `16000`, `22050`, `24000`, `32000`, `44100`.</ParamField>
+    <ParamField body="audio_sample_rate" type="integer">Alias for `sample_rate`. If both are set, `sample_rate` takes precedence.</ParamField>
+    <ParamField body="bitrate" type="integer" default="128000">MP3 bitrate in bits per second. Choose from `32000`, `64000`, `128000`, `256000`.</ParamField>
+    <ParamField body="channel" type="integer" default="1">`1` for mono or `2` for stereo.</ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="pronunciation_dict" type="object">
+  <Expandable title="Pronunciation overrides">
+    <ParamField body="tone" type="string[]">Each entry uses `text/pronunciation`, for example `["FAQ/frequently asked questions"]`.</ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="voice_modify" type="object">
+  <Expandable title="Voice effects, each from -100 to 100">
+    <ParamField body="pitch" type="integer">Adjust pitch.</ParamField>
+    <ParamField body="intensity" type="integer">Adjust vocal intensity.</ParamField>
+    <ParamField body="timbre" type="integer">Adjust timbre.</ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="output_format" type="string" default="hex">
+For a complete recording, use `hex` for hex-encoded audio or `url` for a download link. Streams always use hex.
+</ParamField>
+
+<ParamField body="stream" type="boolean" default="false">
+Set to `true` to receive audio clips over SSE.
+</ParamField>
+
+<ParamField body="stream_options" type="object">
+  <Expandable title="Streaming options">
+    <ParamField body="exclude_aggregated_audio" type="boolean" default="false">Set to `true` to omit `data.audio` from the final event while keeping the summary.</ParamField>
+  </Expandable>
+</ParamField>
+
+## Response fields
+
+<ResponseField name="base_resp" type="object" required>Check `status_code` first. On a nonzero value, read `status_msg` and stop processing. Zero indicates success.</ResponseField>
+<ResponseField name="trace_id" type="string" required>Request identifier shared by all events in the stream.</ResponseField>
+<ResponseField name="data" type="object">A complete response has `status: 2`. Depending on `output_format`, decode `audio` from hex into bytes or use it as a download URL. On errors, `data` can be `null`.</ResponseField>
+<ResponseField name="extra_info" type="object">
+Present in the complete response or the last streaming event.
+  <Expandable title="Audio metadata and usage">
+    <ResponseField name="audio_length" type="integer">Duration in milliseconds.</ResponseField>
+    <ResponseField name="audio_size" type="integer">Audio size in bytes.</ResponseField>
+    <ResponseField name="audio_format" type="string">Audio format.</ResponseField>
+    <ResponseField name="audio_sample_rate" type="integer">Sample rate in Hz.</ResponseField>
+    <ResponseField name="audio_channel" type="integer">Number of channels.</ResponseField>
+    <ResponseField name="bitrate" type="integer">MP3 bitrate in bits per second.</ResponseField>
+    <ResponseField name="word_count" type="integer">Text count reported for synthesis.</ResponseField>
+    <ResponseField name="usage_characters" type="integer">Billable character count.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Save the default hex response
+
+Omit `output_format` and `audio_setting` to receive a hex-encoded MP3 in `data.audio`. Save the non-streaming response as `response.json` and decode it with the Python standard library.
+
+```python
+import json
+from pathlib import Path
+
+reply = json.loads(Path("response.json").read_bytes())
+if reply["base_resp"]["status_code"] != 0:
+    raise RuntimeError(reply["base_resp"]["status_msg"])
+Path("speech.mp3").write_bytes(bytes.fromhex(reply["data"]["audio"]))
+```
+
+## Streaming playback
+
+Set `stream: true` and add `-N` to cURL. The service splits text at punctuation and line breaks, then sends one JSON payload per SSE `data:` event in text order.
+
+1. When `data.status = 1`, decode each hex clip from `data.audio` and play the clips in order.
+2. When `data.status = 2`, the stream is complete. By default this event includes the entire recording for saving. Skip playback of this recording if you already played the clips.
+
+This example enables `exclude_aggregated_audio`. The hex strings are shortened for readability.
+
+```text
+data: {"data":{"audio":"49443304...","status":1},"trace_id":"ab8d782a-809c-4d53-b24a-42b6d93b935c","base_resp":{"status_code":0,"status_msg":""}}
+
+data: {"data":{"audio":"49443303...","status":1},"trace_id":"ab8d782a-809c-4d53-b24a-42b6d93b935c","base_resp":{"status_code":0,"status_msg":""}}
+
+data: {"data":{"status":2},"extra_info":{"audio_length":1200,"audio_sample_rate":32000,"audio_size":19200,"bitrate":128000,"audio_format":"mp3","audio_channel":1,"word_count":13,"usage_characters":13},"trace_id":"ab8d782a-809c-4d53-b24a-42b6d93b935c","base_resp":{"status_code":0,"status_msg":"success"}}
+```
+
+A nonzero `base_resp.status_code` signals a synthesis error. Treat a connection closed before a successful final event as incomplete. There is no `[DONE]` marker.
+
+## Common errors
+
+Authentication failures use the [gateway HTTP error format](/en/get-started/endpoint#http-errors). After authentication, speech errors appear in `base_resp`. Once streaming starts, check this field on every event.
+
+| `status_code` | What to do |
+| --- | --- |
+| `2013` | Check `status_msg` for issues with the model, text length, voice, or other settings. |
+| `1008` | Check that your available credits cover the entire input. |
+| `1001` | Synthesis timed out. Synchronous and streaming requests have a 30-minute limit. Consider an asynchronous task for long text. |
+| `1000` | Review the error message and call history. Include the `trace_id` if available when contacting support. |
+
+<RequestExample>
+
+```bash URL
+curl https://anti.rs/v1/t2a_v2 \
+  --header "Authorization: Bearer $ANTI_API_KEY" \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "model": "speech-2.8-hd",
+    "text": "Hello, world!",
+    "voice_setting": {"voice_id": "English_Graceful_Lady"},
+    "output_format": "url"
+  }'
+```
+
+```bash SSE
+curl -N https://anti.rs/v1/t2a_v2 \
+  --header "Authorization: Bearer $ANTI_API_KEY" \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "model": "speech-2.8-hd",
+    "text": "Hello, world!",
+    "voice_setting": {"voice_id": "English_Graceful_Lady"},
+    "stream": true,
+    "stream_options": {"exclude_aggregated_audio": true}
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json URL
+{
+  "data": {
+    "audio": "https://example.com/greeting.mp3",
+    "status": 2
+  },
+  "extra_info": {
+    "audio_length": 1200,
+    "audio_sample_rate": 32000,
+    "audio_size": 19200,
+    "bitrate": 128000,
+    "audio_format": "mp3",
+    "audio_channel": 1,
+    "word_count": 13,
+    "usage_characters": 13
+  },
+  "trace_id": "ab8d782a-809c-4d53-b24a-42b6d93b935c",
+  "base_resp": {
+    "status_code": 0,
+    "status_msg": "success"
+  }
+}
+```
+
+</ResponseExample>

@@ -15,6 +15,11 @@ The AntiRouter API base URL is `https://anti.rs`. Append a complete path from th
 | `GET` | `/api/v1/tasks/{task_id}` | Query a video task | Inference key |
 | `POST` | [`/v1/responses`](/en/api-reference/openai/responses) | Generate text in the OpenAI Responses format | Inference key |
 | `POST` | [`/v1/messages`](/en/api-reference/anthropic/messages) | Generate the next message in the Anthropic Messages format | Inference key |
+| `POST` | [`/v1/t2a_v2`](/en/api-reference/minimax/text-to-speech) | Synthesize or stream speech | Inference key |
+| `POST` | [`/v1/t2a_async_v2`](/en/api-reference/minimax/create-task) | Create a speech task | Inference key |
+| `GET` | [`/v1/query/t2a_async_query_v2`](/en/api-reference/minimax/query-task) | Query a speech task | Inference key |
+| `GET` | [`/v1/files/retrieve`](/en/api-reference/minimax/retrieve-file) | Get an audio download URL | Inference key |
+| `GET` | [`/api/v1/speech/options`](https://anti.rs/api/v1/speech/options) | List voices, languages, and emotions | None |
 | `GET` | `/v1/models` | List enabled model IDs | Inference key |
 | `GET` | `/compatible-mode/v1/models` | Alternative model-list path | Inference key |
 | `GET` | `/api/v1/catalog` | Public catalog and prices | None |
@@ -29,6 +34,7 @@ All Wan3.0 variants share the video generation path. Select a variant with the r
 - Send POST bodies as UTF-8 JSON with `Content-Type: application/json`.
 - Successful generation and task-query requests return HTTP `200`. No additional asynchronous-request header is required.
 - For video tasks, the response's `request_id` and `X-Request-ID` header identify the platform generation request. Use `output.task_id` for task queries. Store both IDs separately.
+- For speech responses, check `base_resp.status_code` and read `base_resp.status_msg` on nonzero codes. For asynchronous speech, query by `task_id` and use `file_id` after success.
 
 ## HTTP errors
 

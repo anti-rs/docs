@@ -1,0 +1,195 @@
+---
+title: "MiniMax 同步与流式语音合成"
+sidebarTitle: "同步与流式合成"
+description: "设置音色、语速和音频格式，获取完整音频、下载链接或按顺序播放的 SSE 音频片段。"
+api: "POST /v1/t2a_v2"
+---
+
+使用 AntiRouter 推理密钥提交 JSON 请求。首次调用可参考[语音模型入门](/zh/get-started/speech-models)。长文本可用[异步合成](/zh/api-reference/minimax/create-task)。
+
+## 请求正文
+
+<ParamField body="model" type="string" required>
+`speech-2.8-hd` 或 `speech-2.8-turbo`。
+</ParamField>
+
+<ParamField body="text" type="string" required>
+输入 1–9,999 个字符，不能全为空白。可用换行分段，用 `<#0.5#>` 在两段文字之间停顿半秒。语气词和发音标记见 [MiniMax 官方说明](https://platform.minimax.cn/docs/api-reference/speech-t2a-http)。
+</ParamField>
+
+<ParamField body="voice_setting" type="object">
+  <Expandable title="音色与语速">
+    <ParamField body="voice_id" type="string">系统音色 ID，例如 `female-tianmei`。按语言查找 [MiniMax 系统音色列表](https://platform.minimax.cn/docs/faq/system-voice-id)。</ParamField>
+    <ParamField body="speed" type="number">语速倍率，范围 0.5–2。</ParamField>
+    <ParamField body="vol" type="number">音量倍率，大于 0 且不超过 10。</ParamField>
+    <ParamField body="pitch" type="integer">音调，范围 -12 到 12。</ParamField>
+    <ParamField body="emotion" type="string">`happy`, `sad`, `angry`, `fearful`, `disgusted`, `surprised`, `calm`, `fluent`。</ParamField>
+    <ParamField body="english_normalization" type="boolean">启用英文文本归一化。</ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="language_boost" type="string">
+指定语言或方言，例如 `Chinese`、`Chinese,Yue`、`English`，也可传 `auto` 自动识别。
+</ParamField>
+
+<Note>
+通过[语音选项接口](https://anti.rs/api/v1/speech/options)获取 AntiRouter 当前接受的 `voice_id`、`language_boost` 和 `emotion` 列表。此接口无需密钥，传参时请保留原始大小写。
+</Note>
+
+<ParamField body="audio_setting" type="object">
+  <Expandable title="音频编码">
+    <ParamField body="format" type="string" default="mp3">`mp3`, `pcm`, `flac`。</ParamField>
+    <ParamField body="sample_rate" type="integer" default="32000">采样率（Hz），可选 `8000`, `16000`, `22050`, `24000`, `32000`, `44100`。</ParamField>
+    <ParamField body="audio_sample_rate" type="integer">采样率别名，同时传入时优先使用 `sample_rate`。</ParamField>
+    <ParamField body="bitrate" type="integer" default="128000">MP3 比特率（bps），可选 `32000`, `64000`, `128000`, `256000`。</ParamField>
+    <ParamField body="channel" type="integer" default="1">`1` 为单声道，`2` 为立体声。</ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="pronunciation_dict" type="object">
+  <Expandable title="自定义发音">
+    <ParamField body="tone" type="string[]">每项写成 `原文/读音`，例如 `["重庆/(chong2)(qing4)"]`。</ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="voice_modify" type="object">
+  <Expandable title="声音效果，各项范围均为 -100 到 100">
+    <ParamField body="pitch" type="integer">调整音高。</ParamField>
+    <ParamField body="intensity" type="integer">调整声音强度。</ParamField>
+    <ParamField body="timbre" type="integer">调整音色。</ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="output_format" type="string" default="hex">
+非流式请求可选 `hex`（十六进制音频）或 `url`（下载地址）。流式请求始终返回 `hex`。
+</ParamField>
+
+<ParamField body="stream" type="boolean" default="false">
+设为 `true` 后通过 SSE 分段返回音频。
+</ParamField>
+
+<ParamField body="stream_options" type="object">
+  <Expandable title="流式选项">
+    <ParamField body="exclude_aggregated_audio" type="boolean" default="false">设为 `true` 后，末帧省略 `data.audio`，仍返回汇总信息。</ParamField>
+  </Expandable>
+</ParamField>
+
+## 响应字段
+
+<ResponseField name="base_resp" type="object" required>先检查 `status_code`。`0` 表示成功，非零时读取 `status_msg` 并停止处理。</ResponseField>
+<ResponseField name="trace_id" type="string" required>本次请求的标识，同一条流中的所有事件共用。</ResponseField>
+<ResponseField name="data" type="object">非流式成功时 `status` 为 `2`。根据 `output_format` 将 `audio` 从十六进制解码为音频字节，或直接使用下载地址。出错时 `data` 可能为 `null`。</ResponseField>
+<ResponseField name="extra_info" type="object">
+在完整响应或流式末帧中返回。
+  <Expandable title="音频信息与用量">
+    <ResponseField name="audio_length" type="integer">音频时长，单位为毫秒。</ResponseField>
+    <ResponseField name="audio_size" type="integer">音频字节数。</ResponseField>
+    <ResponseField name="audio_format" type="string">音频编码格式。</ResponseField>
+    <ResponseField name="audio_sample_rate" type="integer">采样率（Hz）。</ResponseField>
+    <ResponseField name="audio_channel" type="integer">声道数。</ResponseField>
+    <ResponseField name="bitrate" type="integer">MP3 比特率（bps）。</ResponseField>
+    <ResponseField name="word_count" type="integer">合成文本统计值。</ResponseField>
+    <ResponseField name="usage_characters" type="integer">实际计费字符数。</ResponseField>
+  </Expandable>
+</ResponseField>
+
+## 保存默认的十六进制音频
+
+省略 `output_format` 和 `audio_setting` 时，`data.audio` 是 MP3 文件的十六进制字符串。将非流式响应保存为 `response.json`，用 Python 标准库解码。
+
+```python
+import json
+from pathlib import Path
+
+reply = json.loads(Path("response.json").read_bytes())
+if reply["base_resp"]["status_code"] != 0:
+    raise RuntimeError(reply["base_resp"]["status_msg"])
+Path("speech.mp3").write_bytes(bytes.fromhex(reply["data"]["audio"]))
+```
+
+## 流式播放
+
+设置 `stream: true`，在 cURL 中加上 `-N`。服务按标点和换行分句，按原文顺序发送 `data:` 事件。每个事件的内容都是 JSON。
+
+1. `data.status = 1` 时，将 `data.audio` 从十六进制解码后依次播放。
+2. `data.status = 2` 表示结束。默认末帧包含完整录音，适合保存文件。已经播放过分段音频时，跳过末帧音频，避免重复播放。
+
+以下示例开启了 `exclude_aggregated_audio`，为方便阅读省略了部分音频数据。
+
+```text
+data: {"data":{"audio":"49443304...","status":1},"trace_id":"ab8d782a-809c-4d53-b24a-42b6d93b935c","base_resp":{"status_code":0,"status_msg":""}}
+
+data: {"data":{"audio":"49443303...","status":1},"trace_id":"ab8d782a-809c-4d53-b24a-42b6d93b935c","base_resp":{"status_code":0,"status_msg":""}}
+
+data: {"data":{"status":2},"extra_info":{"audio_length":1200,"audio_sample_rate":32000,"audio_size":19200,"bitrate":128000,"audio_format":"mp3","audio_channel":1,"word_count":6,"usage_characters":10},"trace_id":"ab8d782a-809c-4d53-b24a-42b6d93b935c","base_resp":{"status_code":0,"status_msg":"success"}}
+```
+
+流中收到非零 `base_resp.status_code` 表示合成失败。连接在成功末帧之前关闭时，按未完成处理。无需等待 `[DONE]`。
+
+## 常见错误
+
+鉴权失败时，网关返回[通用 HTTP 错误](/zh/get-started/endpoint#http-错误)。通过鉴权后，语音接口使用 `base_resp` 返回错误。流式输出已经开始时，请检查每个事件中的 `base_resp`。
+
+| `status_code` | 处理方式 |
+| --- | --- |
+| `2013` | 根据 `status_msg` 检查模型、文本长度和音色等参数。 |
+| `1008` | 检查可用余额是否足以预扣整段文本的费用。 |
+| `1001` | 合成超时。同步与流式合成的超时时间为 30 分钟，长文可改用异步任务。 |
+| `1000` | 查看错误消息和调用记录，反馈问题时提供已有的 `trace_id`。 |
+
+<RequestExample>
+
+```bash URL
+curl https://anti.rs/v1/t2a_v2 \
+  --header "Authorization: Bearer $ANTI_API_KEY" \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "model": "speech-2.8-hd",
+    "text": "你好，世界！",
+    "voice_setting": {"voice_id": "female-tianmei"},
+    "output_format": "url"
+  }'
+```
+
+```bash SSE
+curl -N https://anti.rs/v1/t2a_v2 \
+  --header "Authorization: Bearer $ANTI_API_KEY" \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "model": "speech-2.8-hd",
+    "text": "你好，世界！",
+    "voice_setting": {"voice_id": "female-tianmei"},
+    "stream": true,
+    "stream_options": {"exclude_aggregated_audio": true}
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json URL
+{
+  "data": {
+    "audio": "https://example.com/greeting.mp3",
+    "status": 2
+  },
+  "extra_info": {
+    "audio_length": 1200,
+    "audio_sample_rate": 32000,
+    "audio_size": 19200,
+    "bitrate": 128000,
+    "audio_format": "mp3",
+    "audio_channel": 1,
+    "word_count": 6,
+    "usage_characters": 10
+  },
+  "trace_id": "ab8d782a-809c-4d53-b24a-42b6d93b935c",
+  "base_resp": {
+    "status_code": 0,
+    "status_msg": "success"
+  }
+}
+```
+
+</ResponseExample>

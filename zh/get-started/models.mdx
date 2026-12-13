@@ -1,8 +1,8 @@
 ---
 title: "选择模型与查看价格"
 sidebarTitle: "模型"
-description: "获取可用模型 ID，查看 Wan3.0 和 HappyWan 的分辨率与时长范围，查看公开模型目录，并了解固定时长与智能时长的视频计费方式。"
-keywords: ["AntiRouter", "Wan3.0", "HappyWan", "Models"]
+description: "查询可用模型和价格，了解语言模型的 token 计费、MiniMax Speech 的字符计费和视频时长计费。"
+keywords: ["AntiRouter", "Wan3.0", "HappyWan", "MiniMax Speech", "Models"]
 ---
 
 在 AntiRouter 中，`model` 是请求使用的模型 ID。先查询当前已启用的模型，再选择适合的分辨率和参数；模型名称、可用状态和价格可能更新。
@@ -37,6 +37,12 @@ curl https://anti.rs/v1/models \
 从[公开模型目录](https://anti.rs/api/v1/catalog)筛选 `kind` 为 `llm` 的条目，将其 `name` 原样填入请求的 `model` 字段。模型详情页会展示已提供的厂商、上下文窗口和模型能力。目录中 `price` 的单位是**美元/token**，乘以一百万即可与页面上的每百万 token 价格对照。
 
 使用 Responses 或 Messages 发送第一个请求，见[语言模型入门](/zh/get-started/language-models)。
+
+## MiniMax Speech
+
+在[语音模型列表](https://anti.rs/models?group=audio)中选择 `speech-2.8-hd` 或 `speech-2.8-turbo`。两款模型都支持同步、流式和异步合成。试听和调用示例见[语音模型入门](/zh/get-started/speech-models)。
+
+公开目录中语音模型的 `kind` 为 `speech`，`price.characters` 是每个计费字符的美元单价。模型页面按每百万计费字符显示价格。每个汉字计 2 个字符，其他字符各计 1 个。
 
 ## Wan3.0 型号
 

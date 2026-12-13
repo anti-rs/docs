@@ -1,0 +1,69 @@
+---
+title: "获取 MiniMax 语音文件下载地址"
+sidebarTitle: "获取下载地址"
+description: "使用 file_id 获取已完成语音任务的音频下载链接和文件信息。"
+api: "GET /v1/files/retrieve"
+---
+
+当[查询任务](/zh/api-reference/minimax/query-task)返回 `Success` 时，将返回的 `file_id` 赋给 `FILE_ID`。使用创建任务所属账户的推理密钥获取文件信息，无额外费用。
+
+## 查询参数
+
+<ParamField query="file_id" type="integer" required>
+创建或查询任务返回的正整数文件 ID。
+</ParamField>
+
+## 响应字段
+
+<ResponseField name="base_resp" type="object" required>`status_code` 为 `0` 时读取 `file`。失败时查看 `status_msg`。</ResponseField>
+<ResponseField name="file" type="object" required>
+  <Expandable title="文件信息">
+    <ResponseField name="download_url" type="string">音频下载地址，请及时保存音频。</ResponseField>
+    <ResponseField name="file_id" type="integer">文件 ID。</ResponseField>
+    <ResponseField name="filename" type="string">音频文件名。</ResponseField>
+    <ResponseField name="bytes" type="integer">文件大小，单位为字节。</ResponseField>
+    <ResponseField name="created_at" type="integer">任务创建时间，Unix 时间戳，单位为秒。</ResponseField>
+    <ResponseField name="purpose" type="string">`t2a_async`</ResponseField>
+  </Expandable>
+</ResponseField>
+
+## 下载音频
+
+接口返回 JSON。将 `file.download_url` 填入下面的命令，按实际音频格式指定扩展名。
+
+```bash
+curl -fL "YOUR_DOWNLOAD_URL" -o greeting.mp3
+```
+
+收到 HTTP `404` 时，确认任务已成功、`file_id` 正确且密钥属于创建任务的账户。
+
+<RequestExample>
+
+```bash cURL
+curl --get https://anti.rs/v1/files/retrieve \
+  --header "Authorization: Bearer $ANTI_API_KEY" \
+  --data-urlencode "file_id=$FILE_ID"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "file": {
+    "file_id": 4821,
+    "bytes": 19200,
+    "created_at": 1795996800,
+    "filename": "greeting.mp3",
+    "purpose": "t2a_async",
+    "download_url": "https://example.com/greeting.mp3"
+  },
+  "base_resp": {
+    "status_code": 0,
+    "status_msg": "success"
+  }
+}
+```
+
+</ResponseExample>

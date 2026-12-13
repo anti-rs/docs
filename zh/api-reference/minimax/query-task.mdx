@@ -1,0 +1,76 @@
+---
+title: "查询 MiniMax 语音任务"
+sidebarTitle: "查询任务"
+description: "使用 task_id 查询异步合成进度，根据 Processing、Success 或 Failed 决定下一步。"
+api: "GET /v1/query/t2a_async_query_v2"
+---
+
+使用[创建任务](/zh/api-reference/minimax/create-task)时所属账户的推理密钥。将示例中的 `TASK_ID` 设为创建响应中的 `task_id`。查询不会重复收费。
+
+## 查询参数
+
+<ParamField query="task_id" type="string" required>
+原样传入任务 ID。请勿使用 `file_id` 或 `task_token`。
+</ParamField>
+
+## 响应字段
+
+<ResponseField name="base_resp" type="object" required>`status_code` 为 `0` 表示查询成功，仍需检查 `status` 判断合成结果。</ResponseField>
+<ResponseField name="task_id" type="string" required>本次查询的任务 ID。</ResponseField>
+<ResponseField name="file_id" type="integer">任务处理期间也可能返回，等任务成功后再使用。任务失败时省略。</ResponseField>
+<ResponseField name="status" type="string" required>任务状态，按下表处理。</ResponseField>
+
+| `status` | 下一步 |
+| --- | --- |
+| `Processing` | 等待几秒后用同一个 `task_id` 继续查询。 |
+| `Success` | 停止轮询，使用 `file_id` [获取下载地址](/zh/api-reference/minimax/retrieve-file)。 |
+| `Failed` | 停止轮询，预扣金额退还。可查看[调用记录](https://anti.rs/app/tasks)。 |
+
+<RequestExample>
+
+```bash cURL
+curl --get https://anti.rs/v1/query/t2a_async_query_v2 \
+  --header "Authorization: Bearer $ANTI_API_KEY" \
+  --data-urlencode "task_id=$TASK_ID"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Processing
+{
+  "task_id": "task-6a27b8",
+  "file_id": 4821,
+  "status": "Processing",
+  "base_resp": {
+    "status_code": 0,
+    "status_msg": "success"
+  }
+}
+```
+
+```json Success
+{
+  "task_id": "task-6a27b8",
+  "file_id": 4821,
+  "status": "Success",
+  "base_resp": {
+    "status_code": 0,
+    "status_msg": "success"
+  }
+}
+```
+
+```json Failed
+{
+  "task_id": "task-6a27b8",
+  "status": "Failed",
+  "base_resp": {
+    "status_code": 0,
+    "status_msg": "success"
+  }
+}
+```
+
+</ResponseExample>

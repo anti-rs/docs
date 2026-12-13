@@ -41,7 +41,7 @@ api: "POST /api/v1/services/aigc/video-generation/video-synthesis"
 
 ## 素材要求
 
-首帧和尾帧各最多一项。参考图、参考视频和参考音频合计最多五项；所有参考视频的原始时长之和须严格小于 15 秒。HappyWan 不接受 `file` 或 `link` 类型，也不接受 Base64、临时 OSS 地址或直播流。请求中请省略 `seed`、`prompt_extend` 和 `wait`。
+首帧和尾帧各最多一项。参考图最多 50 张、参考视频最多 10 段、参考音频最多 10 段，合计最多 70 项。所有参考视频的原始时长之和须严格小于 15 秒。HappyWan 不接受 `file` 或 `link` 类型，也不接受 Base64、临时 OSS 地址或直播流。请求中请省略 `seed`、`prompt_extend` 和 `wait`。
 
 | 素材 | 平台接受的格式 | 单文件上限 | 尺寸 |
 | --- | --- | --- | --- |

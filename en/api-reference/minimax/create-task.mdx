@@ -1,0 +1,85 @@
+---
+title: "Create a MiniMax speech task"
+sidebarTitle: "Create a task"
+description: "Submit up to 50,000 characters for background synthesis and get the task ID, file ID, and reserved usage."
+api: "POST /v1/t2a_async_v2"
+---
+
+Submit long text with an AntiRouter inference key. The endpoint returns task details on acceptance. For playback during generation, use [streaming synthesis](/en/api-reference/minimax/text-to-speech#streaming-playback).
+
+## Request body
+
+<ParamField body="model" type="string" required>
+`speech-2.8-hd` or `speech-2.8-turbo`.
+</ParamField>
+
+<ParamField body="text" type="string" required>
+Send 1–50,000 characters inline, including some non-whitespace text. Supplying only `text_file_id` results in a validation error.
+</ParamField>
+
+<ParamField body="voice_setting" type="object" required>
+  <Expandable title="Voice and delivery">
+    <ParamField body="voice_id" type="string" required>Choose a voice from the [MiniMax system voice list](https://platform.minimax.io/docs/faq/system-voice-id), such as `English_Graceful_Lady`.</ParamField>
+    <ParamField body="speed" type="number">Speed multiplier from 0.5 to 2.</ParamField>
+    <ParamField body="vol" type="number">Volume multiplier greater than 0 and up to 10.</ParamField>
+    <ParamField body="pitch" type="integer">Pitch adjustment from -12 to 12.</ParamField>
+    <ParamField body="emotion" type="string">Emotion, such as `happy` or `calm`.</ParamField>
+    <ParamField body="english_normalization" type="boolean">Enable English text normalization.</ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="audio_setting" type="object">
+  <Expandable title="Audio encoding">
+    <ParamField body="format" type="string" default="mp3">`mp3`, `pcm`, `flac`.</ParamField>
+    <ParamField body="audio_sample_rate" type="integer" default="32000">Sample rate in Hz. Choose from `8000`, `16000`, `22050`, `24000`, `32000`, `44100`.</ParamField>
+    <ParamField body="sample_rate" type="integer">Takes precedence over `audio_sample_rate` if both are set.</ParamField>
+    <ParamField body="bitrate" type="integer" default="128000">MP3 bitrate in bits per second. Choose from `32000`, `64000`, `128000`, `256000`.</ParamField>
+    <ParamField body="channel" type="integer" default="2">Asynchronous synthesis defaults to stereo. Set to `1` for mono.</ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="language_boost" type="string">Language or dialect, such as `English`. Use `auto` for automatic detection.</ParamField>
+<ParamField body="pronunciation_dict" type="object">Supply pronunciation overrides in the `tone` string array.</ParamField>
+<ParamField body="voice_modify" type="object">`pitch`, `intensity`, and `timbre` each accept integers from -100 to 100.</ParamField>
+
+See [speech options](https://anti.rs/api/v1/speech/options) for accepted voices, languages, and emotions. See [Text to speech](/en/api-reference/minimax/text-to-speech) for pronunciation and voice effect settings.
+
+## Response fields
+
+<ResponseField name="base_resp" type="object" required>A `status_code` of `0` means the task was accepted. Check `status_msg` on error.</ResponseField>
+<ResponseField name="task_id" type="string" required>Save the exact string to [query the task](/en/api-reference/minimax/query-task).</ResponseField>
+<ResponseField name="file_id" type="integer" required>Use this ID to [retrieve the download URL](/en/api-reference/minimax/retrieve-file) after success.</ResponseField>
+<ResponseField name="task_token" type="string" required>Request identifier for this submission. You do not need it to query the task.</ResponseField>
+<ResponseField name="usage_characters" type="integer" required>[Billable characters](/en/get-started/speech-models#estimate-the-cost) used for the initial hold. The charge settles on success. A failed task releases the hold.</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl https://anti.rs/v1/t2a_async_v2 \
+  --header "Authorization: Bearer $ANTI_API_KEY" \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "model": "speech-2.8-hd",
+    "text": "Hello, world!",
+    "voice_setting": {"voice_id": "English_Graceful_Lady"}
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "task_id": "task-6a27b8",
+  "file_id": 4821,
+  "task_token": "ab8d782a-809c-4d53-b24a-42b6d93b935c",
+  "usage_characters": 13,
+  "base_resp": {
+    "status_code": 0,
+    "status_msg": "success"
+  }
+}
+```
+
+</ResponseExample>

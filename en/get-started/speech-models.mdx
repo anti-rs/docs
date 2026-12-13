@@ -1,0 +1,54 @@
+---
+title: "Turn text into audio with MiniMax Speech"
+sidebarTitle: "Speech models"
+description: "Choose Speech 2.8 HD or Turbo, generate an MP3, and learn how streaming, long-form synthesis, and character billing work."
+---
+
+## Choose a model
+
+| Model ID | When to use it |
+| --- | --- |
+| [`speech-2.8-hd`](https://anti.rs/models/speech-2.8-hd) | Audiobooks, stories, and narration where tone and expression matter. |
+| [`speech-2.8-turbo`](https://anti.rs/models/speech-2.8-turbo) | Chat playback and voice previews where generation speed matters. |
+
+Both models use the same endpoints. Open a model's playground to compare voices and speeds with the same text. See the [MiniMax model overview](https://platform.minimax.io/docs/guides/models-intro) for more details.
+
+## Generate your first MP3
+
+Create an inference key in [API Keys](https://anti.rs/app/api-keys) and set `ANTI_API_KEY` in a server-side terminal. This request reads a train announcement at 1.1× speed.
+
+```bash
+export ANTI_API_KEY="sk-YOUR_INFERENCE_KEY"
+
+curl https://anti.rs/v1/t2a_v2 \
+  --header "Authorization: Bearer $ANTI_API_KEY" \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "model": "speech-2.8-hd",
+    "text": "We are approaching the station. Please take your belongings with you.",
+    "voice_setting": {"voice_id": "English_Graceful_Lady", "speed": 1.1},
+    "output_format": "url"
+  }'
+```
+
+When `base_resp.status_code` is `0`, open the URL in `data.audio` to listen, or replace `YOUR_AUDIO_URL` below to save the file.
+
+```bash
+curl -fL "YOUR_AUDIO_URL" -o announcement.mp3
+```
+
+## Choose how to receive audio
+
+| Goal | API | Text limit |
+| --- | --- | --- |
+| Get a complete recording | [Text to speech](/en/api-reference/minimax/text-to-speech) returns hex by default. Set `output_format` to `url` for a download link. | 9,999 characters |
+| Play audio as it arrives | Set `stream` to `true` for [streaming playback](/en/api-reference/minimax/text-to-speech#streaming-playback) and play the SSE clips in order. | 9,999 characters |
+| Generate long recordings in the background | [Create a task](/en/api-reference/minimax/create-task), [check its status](/en/api-reference/minimax/query-task), then [retrieve the download URL](/en/api-reference/minimax/retrieve-file). | 50,000 characters |
+
+## Estimate the cost
+
+The text limit counts Unicode code points. For billing, each Han character counts as two. Other characters, including punctuation, spaces, and line breaks, count as one each. For example, `你好，AI！` contains six code points and costs `2 + 2 + 1 + 2 + 1 = 8` billable characters.
+
+The [model page](https://anti.rs/models?group=audio) shows USD per million billable characters. Multiply the billable count by your account's rate and divide by one million to estimate the cost.
+
+AntiRouter reserves credits for the entire input and settles successful requests at the rate in effect at submission. If a stream fails or disconnects partway through, you pay only for the text in clips already sent. AntiRouter releases the rest of the hold, or the entire hold if synthesis fails before any audio is sent or an asynchronous task fails. Check the final charge in [call history](https://anti.rs/app/tasks).

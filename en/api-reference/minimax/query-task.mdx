@@ -1,0 +1,76 @@
+---
+title: "Query a MiniMax speech task"
+sidebarTitle: "Query a task"
+description: "Look up an asynchronous task by task_id and handle Processing, Success, and Failed states."
+api: "GET /v1/query/t2a_async_query_v2"
+---
+
+Use an inference key from the account that [created the task](/en/api-reference/minimax/create-task). Set `TASK_ID` to the returned `task_id`. Queries incur no additional charge.
+
+## Query parameters
+
+<ParamField query="task_id" type="string" required>
+Pass the task ID unchanged. Keep `file_id` and `task_token` separate.
+</ParamField>
+
+## Response fields
+
+<ResponseField name="base_resp" type="object" required>A `status_code` of `0` means the query succeeded. Check `status` for the synthesis result.</ResponseField>
+<ResponseField name="task_id" type="string" required>ID of the task you queried.</ResponseField>
+<ResponseField name="file_id" type="integer">May be present during processing. Use it only after success. Omitted on failure.</ResponseField>
+<ResponseField name="status" type="string" required>Current task state. Follow the table below.</ResponseField>
+
+| `status` | What to do |
+| --- | --- |
+| `Processing` | Wait a few seconds and query the same `task_id` again. |
+| `Success` | Stop polling and [retrieve the download URL](/en/api-reference/minimax/retrieve-file) with `file_id`. |
+| `Failed` | Stop polling. The credit hold is released. Review [call history](https://anti.rs/app/tasks). |
+
+<RequestExample>
+
+```bash cURL
+curl --get https://anti.rs/v1/query/t2a_async_query_v2 \
+  --header "Authorization: Bearer $ANTI_API_KEY" \
+  --data-urlencode "task_id=$TASK_ID"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Processing
+{
+  "task_id": "task-6a27b8",
+  "file_id": 4821,
+  "status": "Processing",
+  "base_resp": {
+    "status_code": 0,
+    "status_msg": "success"
+  }
+}
+```
+
+```json Success
+{
+  "task_id": "task-6a27b8",
+  "file_id": 4821,
+  "status": "Success",
+  "base_resp": {
+    "status_code": 0,
+    "status_msg": "success"
+  }
+}
+```
+
+```json Failed
+{
+  "task_id": "task-6a27b8",
+  "status": "Failed",
+  "base_resp": {
+    "status_code": 0,
+    "status_msg": "success"
+  }
+}
+```
+
+</ResponseExample>

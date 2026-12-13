@@ -54,13 +54,15 @@ Generation options. Explicitly set duration, resolution, aspect ratio, and the a
 
 ## Media types
 
+Each request accepts up to 20 reference images, videos, and audio clips combined.
+
 | `type` | Purpose | Usage |
 | --- | --- | --- |
 | `first_frame` | Starting image | At most one item. |
 | `last_frame` | Ending image | At most one item; use with a first frame. |
-| `reference_image` | Reference image | Up to five reference images, videos, and audio items combined. |
-| `reference_video` | Reference video | Combined original video duration must be strictly less than 15 seconds. |
-| `reference_audio` | Reference audio | Shares the five-item limit with other reference media. |
+| `reference_image` | Reference image | Up to 10 images. |
+| `reference_video` | Reference video | Up to 5 videos. Combined original video duration must be strictly less than 15 seconds. |
+| `reference_audio` | Reference audio | Up to 5 audio clips. |
 | `file` | Document URL | At most one; cannot be combined with `link` or reference media. |
 | `link` | Public webpage URL | At most one; cannot be combined with `file` or reference media. |
 
@@ -118,7 +120,7 @@ Submit once and save the task ID. A connection timeout does not prove creation f
 | `400` | `duplicate_media` | Use at most one first frame, last frame, file, and link. |
 | `400` | `conflicting_file_and_link` | Keep either file or link. |
 | `400` | `conflicting_frames_and_references` | Choose one media workflow and remove conflicting inputs. |
-| `400` | `too_many_reference_media` | Reduce reference images, videos, and audio to five items combined. |
+| `400` | `too_many_reference_media` | Use at most 10 images, 5 videos, and 5 audio clips, with up to 20 references in total. |
 | `400` | `reference_video_duration_limit_exceeded` | Keep combined reference-video duration strictly below 15 seconds. |
 | `400` | `streaming_media_unsupported` | Provide a direct URL with byte-range support and a known file size. |
 | `400` | `invalid_video_media` / `media_metadata_unavailable` | Check media type, URL, and whether the file can be read. |

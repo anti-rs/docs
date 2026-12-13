@@ -1,0 +1,85 @@
+---
+title: "创建 MiniMax 异步语音合成任务"
+sidebarTitle: "创建异步任务"
+description: "提交最多 50,000 个字符的文本，获取任务 ID、文件 ID 和预扣用量。"
+api: "POST /v1/t2a_async_v2"
+---
+
+使用 AntiRouter 推理密钥提交长文。接口受理后立即返回任务信息。需要边合成边播放时，请使用[流式合成](/zh/api-reference/minimax/text-to-speech#流式播放)。
+
+## 请求正文
+
+<ParamField body="model" type="string" required>
+`speech-2.8-hd` 或 `speech-2.8-turbo`。
+</ParamField>
+
+<ParamField body="text" type="string" required>
+直接传入 1–50,000 个字符的正文，不能全为空白。仅提供 `text_file_id` 会返回参数错误。
+</ParamField>
+
+<ParamField body="voice_setting" type="object" required>
+  <Expandable title="音色与语速">
+    <ParamField body="voice_id" type="string" required>从 [MiniMax 系统音色列表](https://platform.minimax.cn/docs/faq/system-voice-id)选择音色，例如 `female-tianmei`。</ParamField>
+    <ParamField body="speed" type="number">语速倍率，范围 0.5–2。</ParamField>
+    <ParamField body="vol" type="number">音量倍率，大于 0 且不超过 10。</ParamField>
+    <ParamField body="pitch" type="integer">音调，范围 -12 到 12。</ParamField>
+    <ParamField body="emotion" type="string">情绪，例如 `happy` 或 `calm`。</ParamField>
+    <ParamField body="english_normalization" type="boolean">启用英文文本归一化。</ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="audio_setting" type="object">
+  <Expandable title="音频编码">
+    <ParamField body="format" type="string" default="mp3">`mp3`, `pcm`, `flac`。</ParamField>
+    <ParamField body="audio_sample_rate" type="integer" default="32000">采样率（Hz），可选 `8000`, `16000`, `22050`, `24000`, `32000`, `44100`。</ParamField>
+    <ParamField body="sample_rate" type="integer">与 `audio_sample_rate` 同时设置时，以此值为准。</ParamField>
+    <ParamField body="bitrate" type="integer" default="128000">MP3 比特率（bps），可选 `32000`, `64000`, `128000`, `256000`。</ParamField>
+    <ParamField body="channel" type="integer" default="2">异步合成默认使用立体声，设为 `1` 可选单声道。</ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="language_boost" type="string">语言或方言，例如 `Chinese`。可设为 `auto` 自动识别。</ParamField>
+<ParamField body="pronunciation_dict" type="object">使用 `tone` 字符串数组指定读音。</ParamField>
+<ParamField body="voice_modify" type="object">`pitch`、`intensity` 和 `timbre` 均为 -100 到 100 的整数。</ParamField>
+
+可选值见[语音选项接口](https://anti.rs/api/v1/speech/options)，发音和声音效果示例见[同步合成](/zh/api-reference/minimax/text-to-speech)。
+
+## 响应字段
+
+<ResponseField name="base_resp" type="object" required>`status_code` 为 `0` 表示任务已受理。失败时查看 `status_msg`。</ResponseField>
+<ResponseField name="task_id" type="string" required>保存完整字符串，用于[查询任务](/zh/api-reference/minimax/query-task)。</ResponseField>
+<ResponseField name="file_id" type="integer" required>任务成功后用此 ID [获取下载地址](/zh/api-reference/minimax/retrieve-file)。</ResponseField>
+<ResponseField name="task_token" type="string" required>本次提交的请求标识，查询时无需传入。</ResponseField>
+<ResponseField name="usage_characters" type="integer" required>预扣使用的[计费字符数](/zh/get-started/speech-models#估算费用)。任务成功后结算，失败时退还预扣金额。</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl https://anti.rs/v1/t2a_async_v2 \
+  --header "Authorization: Bearer $ANTI_API_KEY" \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "model": "speech-2.8-hd",
+    "text": "你好，世界！",
+    "voice_setting": {"voice_id": "female-tianmei"}
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "task_id": "task-6a27b8",
+  "file_id": 4821,
+  "task_token": "ab8d782a-809c-4d53-b24a-42b6d93b935c",
+  "usage_characters": 10,
+  "base_resp": {
+    "status_code": 0,
+    "status_msg": "success"
+  }
+}
+```
+
+</ResponseExample>

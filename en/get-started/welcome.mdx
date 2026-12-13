@@ -1,16 +1,17 @@
 ---
 title: "Build with AntiRouter"
 sidebarTitle: "Welcome"
-description: "Use AntiRouter language, image, and video models. Send your first prompt, stream a reply, or create a video task."
+description: "Use AntiRouter to generate text, synthesize speech, and create images and videos."
 keywords: ["AntiRouter", "Wan3.0", "Welcome"]
 ---
 
-AntiRouter gives your application access to language, image, and video models over HTTPS. Use a language model to answer questions and stream text through the OpenAI Responses or Anthropic Messages API. For video generation, submit a task and retrieve the finished video with its task ID.
+AntiRouter gives your application access to language, speech, image, and video models over HTTPS. MiniMax Speech supports streaming playback and long-form synthesis. Use a language model to answer questions and stream text through the OpenAI Responses or Anthropic Messages API. For video generation, submit a task and retrieve the finished video with its task ID.
 
 ## Start building
 
 <Columns cols={2}>
   <Card title="Language models" icon="message" href="/en/get-started/language-models">Choose a model and get your first text reply.</Card>
+  <Card title="Speech models" icon="microphone" href="/en/get-started/speech-models">Choose a voice and speed, then generate your first MP3.</Card>
   <Card title="Quick Start" icon="rocket" href="/en/get-started/quick-start">Set up your account and submit your first video task.</Card>
   <Card title="API Keys" icon="key" href="/en/get-started/api-keys">Choose an inference key and manage its access.</Card>
   <Card title="Models" icon="cube" href="/en/get-started/models">Find model IDs, resolution options, and current prices.</Card>
@@ -31,6 +32,8 @@ A successful submission means the request was accepted. Retrieve the video throu
 <Columns cols={2}>
   <Card title="OpenAI Responses" icon="message" href="/en/api-reference/openai/responses">Send a prompt or a conversation in the input field.</Card>
   <Card title="Anthropic Messages" icon="comments" href="/en/api-reference/anthropic/messages">Send message history and set an output token limit.</Card>
+  <Card title="Text to speech" icon="volume-high" href="/en/api-reference/minimax/text-to-speech">Get a recording or stream audio clips over SSE.</Card>
+  <Card title="Asynchronous speech" icon="headphones" href="/en/api-reference/minimax/create-task">Submit long text, check progress, and download the audio.</Card>
   <Card title="Generation" icon="film" href="/en/api-reference/wan3/generation">Request fields, media inputs, limits, and acceptance responses.</Card>
   <Card title="Query Task" icon="list-check" href="/en/api-reference/wan3/query-task">Task states, video URLs, and final usage.</Card>
 </Columns>

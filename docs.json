@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "AntiRouter",
-  "description": "Use the AntiRouter API to generate text, stream conversations, and create video tasks.",
+  "description": "Use the AntiRouter API to generate text, synthesize speech, and create images and videos.",
   "colors": {
     "primary": "#2563EB",
     "light": "#60A5FA",
@@ -19,6 +19,7 @@
               "en/get-started/welcome",
               "en/get-started/quick-start",
               "en/get-started/language-models",
+              "en/get-started/speech-models",
               "en/get-started/api-keys",
               "en/get-started/endpoint",
               "en/get-started/models",
@@ -53,6 +54,15 @@
                 "pages": [
                   "en/api-reference/anthropic/messages"
                 ]
+              },
+              {
+                "group": "MiniMax Speech",
+                "pages": [
+                  "en/api-reference/minimax/text-to-speech",
+                  "en/api-reference/minimax/create-task",
+                  "en/api-reference/minimax/query-task",
+                  "en/api-reference/minimax/retrieve-file"
+                ]
               }
             ]
           },
@@ -73,6 +83,7 @@
               "zh/get-started/welcome",
               "zh/get-started/quick-start",
               "zh/get-started/language-models",
+              "zh/get-started/speech-models",
               "zh/get-started/api-keys",
               "zh/get-started/endpoint",
               "zh/get-started/models",
@@ -107,6 +118,15 @@
                 "pages": [
                   "zh/api-reference/anthropic/messages"
                 ]
+              },
+              {
+                "group": "MiniMax Speech",
+                "pages": [
+                  "zh/api-reference/minimax/text-to-speech",
+                  "zh/api-reference/minimax/create-task",
+                  "zh/api-reference/minimax/query-task",
+                  "zh/api-reference/minimax/retrieve-file"
+                ]
               }
             ]
           },
@@ -127,6 +147,12 @@
       }
     ]
   },
+  "redirects": [
+    {
+      "source": "/uncensored/user-agreement",
+      "destination": "/en/uncensored/user-agreement"
+    }
+  ],
   "api": {
     "mdx": {
       "server": "https://anti.rs",

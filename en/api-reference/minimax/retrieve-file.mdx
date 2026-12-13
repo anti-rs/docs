@@ -1,0 +1,69 @@
+---
+title: "Retrieve a MiniMax speech file"
+sidebarTitle: "Retrieve a file"
+description: "Get a download URL and file metadata for a completed speech task using its file_id."
+api: "GET /v1/files/retrieve"
+---
+
+Once [the task](/en/api-reference/minimax/query-task) returns `Success`, set `FILE_ID` to its `file_id`. Retrieve the metadata with an inference key from the account that created the task. There is no additional charge.
+
+## Query parameters
+
+<ParamField query="file_id" type="integer" required>
+Positive integer file ID returned when creating or querying the task.
+</ParamField>
+
+## Response fields
+
+<ResponseField name="base_resp" type="object" required>Read `file` when `status_code` is `0`. Check `status_msg` on error.</ResponseField>
+<ResponseField name="file" type="object" required>
+  <Expandable title="File metadata">
+    <ResponseField name="download_url" type="string">Direct audio URL. Download the recording promptly.</ResponseField>
+    <ResponseField name="file_id" type="integer">File ID.</ResponseField>
+    <ResponseField name="filename" type="string">Audio filename.</ResponseField>
+    <ResponseField name="bytes" type="integer">File size in bytes.</ResponseField>
+    <ResponseField name="created_at" type="integer">Task creation time in Unix seconds.</ResponseField>
+    <ResponseField name="purpose" type="string">`t2a_async`</ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Download the recording
+
+The response is JSON. Replace `YOUR_DOWNLOAD_URL` with `file.download_url` and choose an extension matching the requested format.
+
+```bash
+curl -fL "YOUR_DOWNLOAD_URL" -o greeting.mp3
+```
+
+For HTTP `404`, verify that the task succeeded, the `file_id` is correct, and the key belongs to the account that submitted the task.
+
+<RequestExample>
+
+```bash cURL
+curl --get https://anti.rs/v1/files/retrieve \
+  --header "Authorization: Bearer $ANTI_API_KEY" \
+  --data-urlencode "file_id=$FILE_ID"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "file": {
+    "file_id": 4821,
+    "bytes": 19200,
+    "created_at": 1795996800,
+    "filename": "greeting.mp3",
+    "purpose": "t2a_async",
+    "download_url": "https://example.com/greeting.mp3"
+  },
+  "base_resp": {
+    "status_code": 0,
+    "status_msg": "success"
+  }
+}
+```
+
+</ResponseExample>

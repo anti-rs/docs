@@ -54,13 +54,15 @@ api: "POST /api/v1/services/aigc/video-generation/video-synthesis"
 
 ## 媒体类型
 
+参考图片、参考视频和参考音频合计最多 20 项。
+
 | `type` | 用途 | 使用方式 |
 | --- | --- | --- |
 | `first_frame` | 首帧图像 | 最多 1 项。 |
 | `last_frame` | 尾帧图像 | 最多 1 项，配合首帧使用。 |
-| `reference_image` | 参考图片 | 与参考视频、参考音频合计最多 5 项。 |
-| `reference_video` | 参考视频 | 所有参考视频的原始总时长严格小于 15 秒。 |
-| `reference_audio` | 参考音频 | 与其他参考素材共享 5 项上限。 |
+| `reference_image` | 参考图片 | 最多 10 张。 |
+| `reference_video` | 参考视频 | 最多 5 段，原始总时长须严格小于 15 秒。 |
+| `reference_audio` | 参考音频 | 最多 5 段。 |
 | `file` | 文档素材 URL | 最多 1 项，不能与 `link` 或参考素材组合。 |
 | `link` | 公开网页 URL | 最多 1 项，不能与 `file` 或参考素材组合。 |
 
@@ -118,7 +120,7 @@ api: "POST /api/v1/services/aigc/video-generation/video-synthesis"
 | `400` | `duplicate_media` | 首帧、尾帧、file、link 各最多 1 项。 |
 | `400` | `conflicting_file_and_link` | file 和 link 只保留一种。 |
 | `400` | `conflicting_frames_and_references` | 使用单一素材模式，移除冲突输入。 |
-| `400` | `too_many_reference_media` | 将参考图片、视频和音频总数减少到 5 项以内。 |
+| `400` | `too_many_reference_media` | 参考图片最多 10 张，视频和音频各最多 5 段，合计最多 20 项。 |
 | `400` | `reference_video_duration_limit_exceeded` | 将参考视频总时长缩短至严格小于 15 秒。 |
 | `400` | `streaming_media_unsupported` | 使用支持 Range 且文件大小明确的直链。 |
 | `400` | `invalid_video_media` / `media_metadata_unavailable` | 检查素材类型、URL 和文件是否可读取。 |

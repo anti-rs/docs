@@ -41,7 +41,7 @@ Optional generation settings. Omit this object to use the field defaults.
 
 ## Media requirements
 
-Supply at most one first frame and one last frame. Reference images, videos, and audio share a limit of five items. The combined original duration of all reference videos must be strictly under 15 seconds. HappyWan rejects `file` and `link` media types. Base64 data, temporary OSS addresses, and live streams are unsupported. Omit `seed`, `prompt_extend`, and `wait` from the request.
+Supply at most one first frame and one last frame. Each request accepts up to 50 reference images, 10 reference videos, and 10 reference audio clips, up to 70 reference items in total. The combined original duration of all reference videos must be strictly under 15 seconds. HappyWan rejects `file` and `link` media types. Base64 data, temporary OSS addresses, and live streams are unsupported. Omit `seed`, `prompt_extend`, and `wait` from the request.
 
 | Media | Formats accepted by AntiRouter | Per-file limit | Dimensions |
 | --- | --- | --- | --- |
