@@ -22,5 +22,3 @@ Send conversation history in chronological order in `messages`. The default JSON
 ## Streaming
 
 Add `"stream": true` to the request and use `curl -N`. Read the SSE `data:` events, concatenate text from `choices[0].delta.content` in order, and stop at `[DONE]`.
-
-To receive token counts, also set `"stream_options": {"include_usage": true}`. The last usage chunk may contain an empty `choices` array, so check for `usage` before indexing into it. Omitting this option does not change billing.

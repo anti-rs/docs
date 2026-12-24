@@ -23,4 +23,4 @@ curl https://anti.rs/v1/chat/completions \
 
 在请求中加入 `"stream": true`，并给 curl 加上 `-N`。逐条读取 SSE 的 `data:`，按顺序拼接 `choices[0].delta.content`，遇到 `[DONE]` 时结束。
 
-如需收到流式用量，同时传入 `"stream_options": {"include_usage": true}`。最后一个用量块的 `choices` 可能为空，读取 `usage` 前不必访问 `choices[0]`。省略该选项不会改变计费。
+流式请求始终向上游请求用量。即使省略 `stream_options.include_usage` 或将其设为 `false`，上游返回的 `usage` 也会转发给客户端。最后一个用量块的 `choices` 可能为空，请先检查数组长度再访问 `choices[0]`。
