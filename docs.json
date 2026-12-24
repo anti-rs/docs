@@ -47,7 +47,8 @@
               {
                 "group": "OpenAI",
                 "pages": [
-                  "en/api-reference/openai/responses"
+                  "en/api-reference/openai/responses",
+                  "en/api-reference/openai/chat-completions"
                 ]
               },
               {
@@ -112,7 +113,8 @@
               {
                 "group": "OpenAI",
                 "pages": [
-                  "zh/api-reference/openai/responses"
+                  "zh/api-reference/openai/responses",
+                  "zh/api-reference/openai/chat-completions"
                 ]
               },
               {

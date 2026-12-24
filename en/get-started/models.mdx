@@ -34,7 +34,7 @@ The response has this shape. Model entries and timestamps below are illustrative
 
 ## Language models
 
-In the [public catalog](https://anti.rs/api/v1/catalog), select entries with `kind: "llm"` and use the exact `name` as your model ID. The detail page lists the vendor, context window, and supported modalities when available. The catalog’s `price` values are USD **per token**. Multiply by one million to compare them with the rates shown on the model page.
+In the [public catalog](https://anti.rs/api/v1/catalog), select entries with `kind: "llm"` and use the exact `name` as your model ID. The detail page lists the vendor, context window, and supported modalities when available. The `price` values from the pricing endpoint are USD **per token**. Multiply by one million to compare them with the rates shown on the model page.
 
 For a first request using Responses or Messages, see [Language models](/en/get-started/language-models).
 
@@ -42,7 +42,7 @@ For a first request using Responses or Messages, see [Language models](/en/get-s
 
 Choose `speech-2.8-hd` or `speech-2.8-turbo` from the [audio catalog](https://anti.rs/models?group=audio). Both support synchronous, streaming, and asynchronous synthesis. See [Speech models](/en/get-started/speech-models) for a first request.
 
-In the public catalog, speech models have `kind: "speech"`. The `price.characters` value is USD per billable character. Model pages show the rate per million billable characters. Each Han character counts as two and every other character counts as one.
+In the public catalog, speech models have `kind: "speech"`. The pricing endpoint returns `price.characters` in USD per billable character. Model pages show the rate per million billable characters. Each Han character counts as two and every other character counts as one.
 
 ## Wan3.0 variants
 
@@ -65,9 +65,15 @@ Browse the [model page](https://anti.rs/models), or fetch the public catalog:
 
 ```bash
 curl https://anti.rs/api/v1/catalog
+curl https://anti.rs/api/v1/catalog/w3.0-video
+curl https://anti.rs/api/v1/catalog/prices
 ```
 
-The catalog returns an array of models including `name`, `display_name`, `kind`, `fields`, and `price`. Wan3.0 prices are keyed by resolution and expressed in USD per billable second. Amounts are strings. A `null` price does not provide enough information to estimate a charge.
+The catalog lists each model’s `id`, `name`, `display_name`, `kind`, and `capabilities`. Look up a model by `name` to get its `fields` and, for video models, `reference_limits`.
+
+Match each pricing entry’s `model_id` to the catalog’s `id`. The public rate is `price`. If your signed-in session has a custom rate, use the entire `user_price` instead. A missing entry means there is no rate to estimate the cost.
+
+Wan3.0 prices are keyed by resolution and expressed in USD per billable second. Amounts are strings. A `null` price does not provide enough information to estimate a charge.
 
 The catalog also includes other image and video models whose parameters can differ from Wan3.0. For Wan3.0, put media in `input.media` and generation options in `parameters`. Follow the [endpoint reference](/en/api-reference/wan3/generation) for the request format and limits.
 

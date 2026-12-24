@@ -1,0 +1,26 @@
+---
+title: "OpenAI Chat Completions 接口"
+sidebarTitle: "Chat Completions"
+description: "提交对话消息，读取完整回复或逐段接收文本和工具调用。"
+api: "POST /v1/chat/completions"
+---
+
+在[模型列表](https://anti.rs/models?group=llm)选择支持 Chat Completions 的模型，将示例中的 `YOUR_MODEL_ID` 换成模型 ID。使用 [AntiRouter 推理密钥](/zh/get-started/language-models) 鉴权。
+
+```bash
+curl https://anti.rs/v1/chat/completions \
+  -H "Authorization: Bearer $ANTI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "YOUR_MODEL_ID",
+    "messages": [{"role": "user", "content": "用一句话解释潮汐。"}]
+  }'
+```
+
+按时间顺序在 `messages` 中提交对话历史。默认返回 JSON，从 `choices[0].message.content` 读取文本，从 `usage` 读取用量。支持工具调用的模型还可能返回 `choices[0].message.tool_calls`。
+
+## 流式回复
+
+在请求中加入 `"stream": true`，并给 curl 加上 `-N`。逐条读取 SSE 的 `data:`，按顺序拼接 `choices[0].delta.content`，遇到 `[DONE]` 时结束。
+
+如需收到流式用量，同时传入 `"stream_options": {"include_usage": true}`。最后一个用量块的 `choices` 可能为空，读取 `usage` 前不必访问 `choices[0]`。省略该选项不会改变计费。

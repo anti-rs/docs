@@ -1,0 +1,26 @@
+---
+title: "OpenAI Chat Completions"
+sidebarTitle: "Chat Completions"
+description: "Send a conversation and read a complete reply or stream text and tool calls."
+api: "POST /v1/chat/completions"
+---
+
+Choose a model that supports Chat Completions in the [model catalog](https://anti.rs/models?group=llm). Replace `YOUR_MODEL_ID` with its ID and authenticate with an [AntiRouter inference key](/en/get-started/language-models).
+
+```bash
+curl https://anti.rs/v1/chat/completions \
+  -H "Authorization: Bearer $ANTI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "YOUR_MODEL_ID",
+    "messages": [{"role": "user", "content": "Explain tides in one sentence."}]
+  }'
+```
+
+Send conversation history in chronological order in `messages`. The default JSON response contains the text in `choices[0].message.content` and token counts in `usage`. Models that support tools may return `choices[0].message.tool_calls`.
+
+## Streaming
+
+Add `"stream": true` to the request and use `curl -N`. Read the SSE `data:` events, concatenate text from `choices[0].delta.content` in order, and stop at `[DONE]`.
+
+To receive token counts, also set `"stream_options": {"include_usage": true}`. The last usage chunk may contain an empty `choices` array, so check for `usage` before indexing into it. Omitting this option does not change billing.

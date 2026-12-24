@@ -4,11 +4,12 @@ sidebarTitle: "语言模型"
 description: "选择语言模型，使用推理密钥发送提示词，读取回复并查看 token 用量。"
 ---
 
-你可以用语言模型起草邮件、总结长文，也可以把前几轮对话传给模型，继续追问。AntiRouter 为语言模型提供两种接口，按应用使用的请求格式选择即可。
+你可以用语言模型起草邮件、总结长文，也可以把前几轮对话传给模型，继续追问。根据应用和模型支持的请求格式选择接口。
 
 | 接口 | 提示词放在哪里 | 从哪里读取回复 |
 | --- | --- | --- |
 | [OpenAI Responses](/zh/api-reference/openai/responses) | `input` | `output[].content[]` 中的文本块 |
+| [OpenAI Chat Completions](/zh/api-reference/openai/chat-completions) | `messages` | `choices[0].message.content` |
 | [Anthropic Messages](/zh/api-reference/anthropic/messages) | `messages`，并用 `max_tokens` 设置输出上限 | `content[]` 中的文本块 |
 
 ## 选择模型并准备密钥

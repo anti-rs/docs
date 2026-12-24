@@ -23,7 +23,9 @@ The AntiRouter API base URL is `https://anti.rs`. Append a complete path from th
 | `GET` | [`/api/v1/speech/options`](https://anti.rs/api/v1/speech/options) | List voices, languages, and emotions | None |
 | `GET` | `/v1/models` | List enabled model IDs | Inference key |
 | `GET` | `/compatible-mode/v1/models` | Alternative model-list path | Inference key |
-| `GET` | `/api/v1/catalog` | Public catalog and prices | None |
+| `GET` | `/api/v1/catalog` | Enabled models and supported APIs | None |
+| `GET` | `/api/v1/catalog/prices` | Public rates and any rates for the signed-in user | None |
+| `GET` | `/api/v1/catalog/:name` | Model parameters and reference media limits | None |
 | `GET` | `/user/billing/balance` | Read available credits | Account key |
 | `GET` | `/user/billing/usage` | Read account usage | Account key |
 

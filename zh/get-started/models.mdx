@@ -34,7 +34,7 @@ curl https://anti.rs/v1/models \
 
 ## 语言模型
 
-从[公开模型目录](https://anti.rs/api/v1/catalog)筛选 `kind` 为 `llm` 的条目，将其 `name` 原样填入请求的 `model` 字段。模型详情页会展示已提供的厂商、上下文窗口和模型能力。目录中 `price` 的单位是**美元/token**，乘以一百万即可与页面上的每百万 token 价格对照。
+从[公开模型目录](https://anti.rs/api/v1/catalog)筛选 `kind` 为 `llm` 的条目，将其 `name` 原样填入请求的 `model` 字段。模型详情页会展示已提供的厂商、上下文窗口和模型能力。价格接口返回的单价以**美元/Token** 为单位，乘以一百万即可与页面上的每百万 Token 价格对照。
 
 使用 Responses 或 Messages 发送第一个请求，见[语言模型入门](/zh/get-started/language-models)。
 
@@ -42,7 +42,7 @@ curl https://anti.rs/v1/models \
 
 在[语音模型列表](https://anti.rs/models?group=audio)中选择 `speech-2.8-hd` 或 `speech-2.8-turbo`。两款模型都支持同步、流式和异步合成。试听和调用示例见[语音模型入门](/zh/get-started/speech-models)。
 
-公开目录中语音模型的 `kind` 为 `speech`，`price.characters` 是每个计费字符的美元单价。模型页面按每百万计费字符显示价格。每个汉字计 2 个字符，其他字符各计 1 个。
+公开目录中语音模型的 `kind` 为 `speech`。价格接口中的 `price.characters` 是每个计费字符的美元单价。模型页面按每百万计费字符显示价格。每个汉字计 2 个字符，其他字符各计 1 个。
 
 ## Wan3.0 型号
 
@@ -65,9 +65,15 @@ curl https://anti.rs/v1/models \
 
 ```bash
 curl https://anti.rs/api/v1/catalog
+curl https://anti.rs/api/v1/catalog/w3.0-video
+curl https://anti.rs/api/v1/catalog/prices
 ```
 
-目录响应为模型数组，包含 `name`、`display_name`、`kind`、`fields` 和 `price`。Wan3.0 的 `price` 以分辨率为计费项，金额单位为 USD/计费秒；金额以字符串返回。`price` 为 `null` 时，不能据此计算请求费用。
+目录返回模型的 `id`、`name`、`display_name`、`kind` 和 `capabilities` 等信息。用 `name` 查询详情，获取参数定义 `fields` 和视频模型的参考素材限制 `reference_limits`。
+
+价格接口返回数组，按 `model_id` 与目录中的 `id` 对应。`price` 是公开价。已登录且有专属价时，优先使用整份 `user_price`。没有对应价格记录时，无法估算费用。
+
+Wan3.0 的 `price` 以分辨率为计费项，金额单位为 USD/计费秒；金额以字符串返回。`price` 为 `null` 时，不能据此计算请求费用。
 
 模型目录也包含其他图像与视频模型，参数不一定与 Wan3.0 相同。构造 Wan3.0 请求时，将媒体放在 `input.media`，生成选项放在 `parameters`，以[接口参数表](/zh/api-reference/wan3/generation)的格式和限制为准。
 

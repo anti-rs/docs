@@ -4,11 +4,12 @@ sidebarTitle: "Language models"
 description: "Choose a language model, send a prompt with an inference key, and read the reply and token usage."
 ---
 
-Use a language model to write a draft, summarize text, or answer a follow-up question. AntiRouter supports two request formats for language models. Choose the one your application uses.
+Use a language model to write a draft, summarize text, or answer a follow-up question. Choose a format supported by both your application and the model.
 
 | API | Send the prompt in | Read the reply from |
 | --- | --- | --- |
 | [OpenAI Responses](/en/api-reference/openai/responses) | `input` | Text blocks in `output[].content[]` |
+| [OpenAI Chat Completions](/en/api-reference/openai/chat-completions) | `messages` | `choices[0].message.content` |
 | [Anthropic Messages](/en/api-reference/anthropic/messages) | `messages`, with an output limit in `max_tokens` | Text blocks in `content[]` |
 
 ## Choose a model and a key
