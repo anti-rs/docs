@@ -53,7 +53,7 @@ AntiRouter gateway errors contain `error` and `message`, for example:
 | HTTP status | Typical error | Next action |
 | --- | --- | --- |
 | `400` | Parameter or media validation error | Correct the request using `error` and `message`. |
-| `401` | `unauthorized` | Check key type, status, and IP allowlist. |
+| `401` | `unauthorized` | Check key type and status. |
 | `402` | `insufficient_balance` | Add available credits. |
 | `404` | `not_found` | Check the model or task ID and the account that owns the task. |
 | `502` | `upstream_unavailable` | Retry queries later; check task history before resubmitting a generation. |

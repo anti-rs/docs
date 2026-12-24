@@ -73,7 +73,7 @@ curl --request GET \
 
 | 现象 | 处理方式 |
 | --- | --- |
-| `401 unauthorized` | 检查密钥是否为推理类型、是否启用，以及 IP 白名单。 |
+| `401 unauthorized` | 检查密钥是否为推理类型、是否启用。 |
 | `402 insufficient_balance` | 充值后重新提交。 |
 | `400 invalid_model_request` | 明确设置 `parameters.duration` 为 2–30 或 `-1`。 |
 | 查询超时 | 保存任务 ID，稍后继续查询，不要因此重复提交生成请求。 |

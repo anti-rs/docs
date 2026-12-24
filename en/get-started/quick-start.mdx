@@ -73,7 +73,7 @@ Poll every three seconds as a starting point. `PENDING` and `RUNNING` mean the t
 
 | Symptom | What to check |
 | --- | --- |
-| `401 unauthorized` | Use an enabled inference key and check your IP allowlist. |
+| `401 unauthorized` | Use an enabled inference key. |
 | `402 insufficient_balance` | Add credits before submitting again. |
 | `400 invalid_model_request` | Explicitly set `parameters.duration` to 2–30 or `-1`. |
 | Polling timeout | Keep the task ID and query it later instead of submitting another generation. |

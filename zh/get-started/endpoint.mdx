@@ -53,7 +53,7 @@ AntiRouter 网关的错误响应包含 `error` 和 `message`，例如：
 | HTTP 状态 | 常见错误 | 建议操作 |
 | --- | --- | --- |
 | `400` | 参数或媒体校验错误 | 根据 `error` 与 `message` 修正请求。 |
-| `401` | `unauthorized` | 检查密钥类型、状态和 IP 白名单。 |
+| `401` | `unauthorized` | 检查密钥类型和状态。 |
 | `402` | `insufficient_balance` | 增加可用余额。 |
 | `404` | `not_found` | 核对模型 ID 或任务 ID，以及任务所属账户。 |
 | `502` | `upstream_unavailable` | 查询请求可稍后重试；生成请求先核对任务记录。 |
